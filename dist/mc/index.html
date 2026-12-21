@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Choose FPGA cores from the MultiCore registry and download a ZIP for your Ultimate board." />
+    <meta name="theme-color" content="#070a12" />
+    <title>TRX64 MultiCore — Downloads</title>
+    <link rel="stylesheet" href="../assets/site.css?v=20261117-1" />
+    <link rel="stylesheet" href="downloads.css" />
+    <script defer src="data/fflate.js"></script>
+    <script type="module" src="downloads.mjs"></script>
+  </head>
+  <body class="domain-page mc-page">
+    <header class="site-header site-header-v2">
+      <nav class="nav shell" aria-label="Primary navigation">
+        <a class="brand" href="../" aria-label="TRX64 home"><span class="brand-name">TRX64</span></a>
+        <div class="nav-links">
+          <a href="../reverse-engineering.html">Reverse Engineering</a>
+          <a href="../fpga-platform.html">FPGA Platform</a>
+          <a href="../examples.html">Projects</a>
+          <a href="../documentation.html">Documentation</a>
+          <a class="nav-github" href="https://github.com/Jondalar/TRX64U-MultiCore">GitHub</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section class="mc-intro" aria-labelledby="page-title">
+        <p class="domain-breadcrumb"><a href="../fpga-platform.html">FPGA Platform</a> / TRX64 MultiCore</p>
+        <h1 id="page-title">MultiCore downloads</h1>
+        <p>Pick your firmware and cores. Download one ZIP for your USB stick or SD card.</p>
+        <div class="mc-links">
+          <a href="https://github.com/Jondalar/TRX64U-MultiCore/releases/latest">Latest release</a>
+          <a href="https://github.com/trx64-mc/registry">Registry</a>
+          <a href="https://github.com/Jondalar/TRX64U-MultiCore/wiki">Wiki</a>
+        </div>
+      </section>
+
+      <p id="catalog-status" role="status">Loading the core registry…</p>
+      <noscript><p>Enable JavaScript to build a ZIP. Individual files are available from the release and the registry above.</p></noscript>
+      <div class="mc-layout" id="builder" hidden>
+        <section class="mc-config" aria-label="Core selection">
+          <div class="mc-options">
+            <label>FPGA
+              <select id="board">
+                <option value="t50">Artix-7 50T · C64 Ultimate / U64 Elite II</option>
+                <option value="t100">Artix-7 100T</option>
+              </select>
+            </label>
+            <label>Package
+              <select id="mode">
+                <option value="ue2">First install · .ue2</option>
+                <option value="cfw">First install · .cfw</option>
+                <option value="txu">Host update · .txu</option>
+                <option value="cores">Cores only</option>
+              </select>
+            </label>
+          </div>
+          <p class="mc-hint" id="mode-hint"></p>
+
+          <h2>Core registry</h2>
+          <div class="mc-tools">
+            <label class="mc-search">Find a core <input id="search" type="search" placeholder="Name, ID or maintainer" /></label>
+            <label class="mc-toggle"><input id="test-cores" type="checkbox" /> Show test entries</label>
+            <button type="button" class="mc-clear" id="clear" disabled>Clear selection</button>
+          </div>
+          <p class="mc-registry-meta"><span class="mc-hint" id="core-count"></span><a id="registry-index">Download registry JSON</a></p>
+          <ul class="mc-list" id="cores"></ul>
+        </section>
+
+        <aside class="mc-side" aria-label="Downloads">
+          <section class="mc-panel" aria-labelledby="bundle-title">
+            <h2 id="bundle-title">Your bundle</h2>
+            <p class="mc-total" id="total" aria-live="polite"></p>
+            <p class="mc-hint" id="layout"></p>
+            <button type="button" class="button" id="build" disabled>Build ZIP</button>
+            <p class="mc-hint" id="build-status" role="status"></p>
+            <a id="save" class="mc-save" hidden>Download ZIP</a>
+          </section>
+          <section class="mc-panel" aria-labelledby="firmware-title">
+            <h2 id="firmware-title">Host firmware</h2>
+            <p class="mc-hint" id="release"></p>
+            <ul class="mc-files" id="firmware"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer site-footer-v2">
+      <div class="footer-inner shell">
+        <div><p class="footer-brand">TRX64</p><p class="footer-note">C64 engineering environment.</p></div>
+        <nav class="footer-links" aria-label="Site links"><a href="../">System</a><a href="../fpga-platform.html">FPGA Platform</a><a href="../documentation.html">Documentation</a><a href="../legal.html">Legal Notice</a></nav>
+      </div>
+    </footer>
+  </body>
+</html>

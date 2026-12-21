@@ -1,0 +1,50 @@
+export function bundleFiles(cores, host, mode) {
+  const firstInstall = mode === "ue2" || mode === "cfw";
+  const files = cores.map(core => ({ ...core, path: firstInstall ? core.name : `cores/${core.name}` }));
+  for (const { notice, repository } of cores) {
+    if (notice) files.push({ ...notice, repository, path: `notices/${notice.name}` });
+  }
+  if (mode !== "cores") {
+    const installer = host[mode];
+    files.push({ ...installer, path: firstInstall ? installer.name : `txu/${installer.name}` });
+    for (const name of ["INSTALL.md", "ROMS.txt", "hostrecovery.bin"]) {
+      files.push({ ...host[name], path: name });
+    }
+    for (const name of ["trex_crt.u2a", "unzip.u2a"]) {
+      files.push({ ...host[name], path: firstInstall ? name : `cores/apps/${name}` });
+    }
+    if (firstInstall) files.push({ ...host["registry.u2a"], path: "registry.u2a" });
+  }
+  if (new Set(files.map(item => item.path.toLowerCase())).size !== files.length) {
+    throw new Error("Two selected cores use the same filename. Choose one of them.");
+  }
+  return files;
+}
+
+export async function makeBundle(files, zip, progress, load = fetch) {
+  const contents = Object.create(null);
+  const sources = [];
+  for (const [index, item] of files.entries()) {
+    progress(index, files.length, item.name);
+    const response = await load(item.file);
+    if (!response.ok) throw new Error(`Could not download ${item.name} (HTTP ${response.status}).`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    const hex = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+    if (bytes.length !== item.size || hex !== item.sha256) {
+      throw new Error(`Verification failed for ${item.name}.`);
+    }
+    contents[item.path] = bytes;
+    sources.push({
+      file: item.path,
+      size: item.size,
+      sha256: item.sha256,
+      url: item.url,
+      ...(item.repository && { repository: `https://github.com/${item.repository}` }),
+      ...(item.version && { version: item.version }),
+    });
+  }
+  contents["BUNDLE-SOURCES.json"] = new TextEncoder().encode(JSON.stringify(sources, null, 2) + "\n");
+  progress(files.length, files.length);
+  return zip(contents, { level: 0 });
+}
