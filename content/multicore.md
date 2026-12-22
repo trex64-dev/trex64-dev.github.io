@@ -20,6 +20,8 @@ This release is tested on the C64 Ultimate with an **XC7A50T** FPGA. Some C64C U
 
 Already see the MultiCore boot menu? Use the [update instructions](09-update-restore-package.md).
 
+The installer backs up your original firmware and settings to your USB stick or SD card. It sets the original firmware as the default, so your C64 Ultimate starts as usual.
+
 ## Prepare your USB stick or SD card
 
 1. Open [Download](../download.html). Choose **.ue2** for stock Commodore firmware 1.1.0. Use **.cfw** only if your current firmware accepts that installer.
@@ -46,7 +48,7 @@ Keep a private copy of the `TRXBK` files from the cores folder. They contain you
 
 # Start your first core
 
-If the original firmware starts, hold **C=** while you switch on the board. Release it when the MultiCore menu appears.
+Your original firmware starts by default. To open MultiCore, hold **C=** while you switch on the board. Release it when the MultiCore menu appears.
 
 ![Boot menu with the available machines](img/boot-current.png)
 
