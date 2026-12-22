@@ -90,7 +90,7 @@ function renderCores() {
   syncAll();
   list.replaceChildren();
   for (const core of matching) {
-    const row = element("li");
+    const row = element("tr");
     const label = element("label");
     const check = element("input");
     check.type = "checkbox";
@@ -100,23 +100,27 @@ function renderCores() {
       else selected.delete(core.id);
       updateSummary();
     });
-    const identity = element("span");
-    const listing = core.listed === "test" ? " · test entry" : "";
-    identity.append(
-      element("strong", core.title),
-      element("span", `${core.version} · ${core.state}${listing} · ${size(core.size)} · ${maintainer(core)}`, "mc-meta"),
-    );
-    label.append(check, identity);
+    const name = element("th");
+    name.scope = "row";
+    label.append(check, element("strong", core.title));
+    name.append(label);
+    row.append(name);
+    const state = core.listed === "test" ? core.state + " (test)" : core.state;
+    for (const value of [core.version, state, size(core.size), maintainer(core)]) {
+      row.append(element("td", value));
+    }
+    const file = element("td");
     const link = element("a", ".cor");
     link.href = core.url;
     link.setAttribute("aria-label", `Download ${core.title} .cor`);
-    row.append(label, link);
+    file.append(link);
+    row.append(file);
     list.append(row);
   }
   byId("core-count").textContent = matching.length
     ? `${matching.length} ${matching.length === 1 ? "core" : "cores"} shown`
     : currentCores().length ? "No cores match these filters." : "The registry has no downloadable cores for this FPGA.";
-  list.hidden = matching.length === 0;
+  byId("core-table").hidden = matching.length === 0;
 }
 
 function renderBoard() {

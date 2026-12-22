@@ -34,19 +34,37 @@
 .mc-page :is(button, input, select):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .mc-list, .mc-files { padding: 0; margin: 0; list-style: none; }
 .mc-list { border: 1px solid var(--line); background: var(--surface); }
-.mc-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
+.mc-list { container-type: inline-size; }
+.mc-list table { width: 100%; border-collapse: collapse; text-align: left; }
+.mc-list :is(th, td) { padding: 12px 8px; vertical-align: middle; }
+.mc-list th:first-child { padding-left: 14px; }
+.mc-list tr > :last-child { padding-right: 14px; }
+.mc-list thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 0.8rem var(--mono);
 }
-.mc-list li + li { border-top: 1px solid var(--line); }
+.mc-list tbody tr { border-top: 1px solid var(--line); }
+.mc-list tbody tr:is(:hover, :focus-within) { background: var(--surface-2); }
+.mc-list td { color: var(--muted); font: 0.84rem var(--mono); white-space: nowrap; }
+.mc-list :is(td, th):nth-child(4) { text-align: right; }
+.mc-list td:last-child { color: var(--ink); }
 .mc-list label { display: flex; gap: 12px; align-items: center; cursor: pointer; }
 .mc-list input { flex: 0 0 auto; margin: 0; }
-.mc-list strong { display: block; overflow-wrap: anywhere; }
-.mc-meta, .mc-hint { color: var(--muted); font-size: 0.875rem; }
-.mc-meta { display: block; font-family: var(--mono); }
+.mc-list strong { overflow-wrap: anywhere; }
+.mc-hint { color: var(--muted); font-size: 0.875rem; }
+@container (max-width: 650px) {
+  .mc-list :is(table, thead, tbody) { display: block; }
+  .mc-list tr { display: grid; grid-template-columns: 1fr 1.65fr 1fr 1.4fr; padding: 10px 8px; gap: 6px; }
+  .mc-list tr > :is(th, td) { padding: 0; font-size: clamp(10px, 3cqi, 13px); white-space: normal; overflow-wrap: anywhere; }
+  .mc-list tr > :first-child { grid-column: 1 / 4; font-size: 0.94rem; }
+  .mc-list tr > :last-child { grid-area: 1 / 4; text-align: right; }
+  .mc-list thead { position: sticky; top: 0; background: var(--surface-2); }
+  .mc-list thead th { position: static; }
+  .mc-list tr > :nth-child(4) { text-align: left; }
+}
 .mc-list a { font: 0.875rem var(--mono); }
 .mc-side { display: grid; gap: 14px; }
 .mc-panel { padding: 20px; border: 1px solid var(--line); background: var(--surface); }
