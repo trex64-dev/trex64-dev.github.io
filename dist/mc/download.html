@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Choose FPGA cores from the MultiCore registry and download a ZIP for your Ultimate board." />
+    <meta name="theme-color" content="#070a12" />
+    <title>TRX64 MultiCore — Downloads</title>
+    <link rel="stylesheet" href="../assets/site.css?v=20261117-1" />
+    <link rel="stylesheet" href="downloads.css?v=3" />
+    <script defer src="data/fflate.js"></script>
+    <script type="module" src="downloads.mjs?v=5"></script>
+  <link rel="stylesheet" href="style.css"></head>
+  <body class="domain-page mc-page">
+<header class="mast shell"><a class="identity" href="./"><b>TRX64</b><i>/</i> MultiCore</a><nav class="links"><a href="manual/">Manual</a><a href="../">trx64.org ↗</a></nav></header>    <main class="shell">
+      <section class="mc-intro" aria-labelledby="page-title">
+        <p class="domain-breadcrumb"><a href="./">MultiCore</a> / 02</p>
+        <h1 id="page-title">MultiCore downloads</h1>
+        <p>Pick your firmware and cores. Download one ZIP for your USB stick or SD card.</p>
+        <div class="mc-links"><a href="install.html">Install</a><a href="manual/release.html">Release notes</a><a href="manual/12-roms.html">ROM requirements</a></div>
+      </section>
+
+      <p id="catalog-status" role="status">Loading the core registry…</p>
+      <noscript><p>Enable JavaScript to build a ZIP. Individual files are available from the release and the registry above.</p></noscript>
+      <div class="mc-layout" id="builder" hidden>
+        <section class="mc-config" aria-label="Core selection">
+          <div class="mc-options">
+            <label>FPGA
+              <select id="board">
+                <option value="t50">Artix-7 50T · C64 Ultimate / U64 Elite II</option>
+                <option value="t100">Artix-7 100T</option>
+              </select>
+            </label>
+            <fieldset class="mc-host">
+              <legend>Include firmware</legend>
+              <label><input type="checkbox" name="host" value="ue2" /> .ue2</label>
+              <label><input type="checkbox" name="host" value="cfw" /> .cfw</label>
+              <label><input type="checkbox" name="host" value="txu" /> .txu</label>
+            </fieldset>
+          </div>
+          <p class="mc-hint">First install · .ue2 or .cfw, depending on your firmware. Host update · .txu. Leave all unchecked for cores only.</p>
+
+          <h2>Core registry</h2>
+          <div class="mc-tools">
+            <label class="mc-search">Find a core <input id="search" type="search" placeholder="Name, ID or maintainer" /></label>
+            <label class="mc-toggle"><input id="test-cores" type="checkbox" /> Show test entries</label>
+            <button type="button" class="mc-clear" id="clear" disabled>Clear selection</button>
+          </div>
+          <p class="mc-registry-meta"><label class="mc-toggle"><input type="checkbox" id="all" aria-label="Select all visible cores" /> All</label><span class="mc-hint" id="core-count"></span><a href="manual/11-cores.html">Core guide →</a></p>
+          <div class="mc-list" id="core-table">
+            <table aria-label="Core registry">
+              <thead><tr>
+                <th scope="col">Core</th><th scope="col">Version</th><th scope="col">State</th>
+                <th scope="col">Size</th><th scope="col">Maintainer</th><th scope="col">File</th>
+              </tr></thead>
+              <tbody id="cores"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="mc-side" aria-label="Downloads">
+          <section class="mc-panel" aria-labelledby="bundle-title">
+            <h2 id="bundle-title">Your bundle</h2>
+            <p class="mc-total" id="total" aria-live="polite"></p>
+            <p class="mc-hint" id="layout"></p>
+            <button type="button" class="button" id="build" disabled>Build ZIP</button>
+            <p class="mc-hint" id="build-status" role="status"></p>
+            <a id="save" class="mc-save" hidden>Download ZIP</a>
+          </section>
+          <section class="mc-panel" aria-labelledby="firmware-title">
+            <h2 id="firmware-title">Host firmware</h2>
+            <p class="mc-hint" id="release"></p>
+            <ul class="mc-files" id="firmware"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+<footer class="foot shell"><a href="manual/release.html">Release notes</a><a href="manual/">User manual</a><a href="../legal.html">Legal notice</a></footer></body></html>

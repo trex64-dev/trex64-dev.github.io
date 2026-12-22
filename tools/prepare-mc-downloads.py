@@ -113,6 +113,8 @@ def save_asset(output, entry):
 def main(output):
     release = json.loads(fetch(LATEST))
     hosts = host_files(release)
+    (output / "data").mkdir(parents=True, exist_ok=True)
+    (output / "data/release.md").write_text(release.get("body") or "", encoding="utf-8")
     boards = {part: read_index(part, release) for part in PARTS}
     # The current upstream host releases target the 50T. A 100T index may
     # supply cores independently of a compatible host release.

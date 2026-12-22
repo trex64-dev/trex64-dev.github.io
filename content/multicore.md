@@ -1,0 +1,414 @@
+# Before you install
+
+MultiCore lets you choose which machine to run when you switch on your C64 Ultimate. You install the host once. The machines, called **cores**, live on your USB stick or SD card.
+
+## Check your board
+
+This release is tested on the C64 Ultimate with an **XC7A50T** FPGA. Some C64C Ultimate boards have an XC7A100T. If the installer says it has no bitstream for your board, stop.
+
+## Get ready
+
+- A USB stick or SD card formatted as FAT32 or exFAT, with room for a backup.
+- A screen connected by HDMI.
+- A copy of any files or settings you want to keep.
+
+> **WARNING** Installation changes the board’s flash memory and may affect your warranty. A power cut during the write can leave the board unable to start.
+
+[Install for the first time](02-installation.md) or [update an existing installation](09-update-restore-package.md).
+
+# Install MultiCore
+
+Already see the MultiCore boot menu? Use the [update instructions](09-update-restore-package.md).
+
+## Prepare your USB stick or SD card
+
+1. Open [Download](../download.html). Choose **.ue2** for stock Commodore firmware 1.1.0. Use **.cfw** only if your current firmware accepts that installer.
+2. Select **TRX64U** for a first test. It runs the C64 using the ROMs on your board.
+3. Choose **Build ZIP**, then **Download ZIP**.
+4. Extract the ZIP to the root of your stick or card. Keep the installer, cores and applications together. Leave `hostrecovery.bin` at the root.
+
+## Run the installer
+
+> **WARNING** Keep the board powered and the storage connected until the installer finishes.
+
+1. Insert the stick or card. Open your current firmware’s file browser.
+2. Select the installer and choose **Run Update**.
+3. Read both warranty prompts. You can still cancel by choosing **No**.
+4. If asked, select the drive for the backup and cores. Wait while the installer writes and verifies the update.
+
+## Check the result
+
+**Update OK** — Let the board switch off. Turn the power switch off, wait a few seconds and switch it on again. Continue with [First start](03-first-start.md).
+
+**Update FAILED** — Keep the power on. Photograph the message and follow [Troubleshooting](15-troubleshooting.md).
+
+Keep a private copy of the `TRXBK` files from the cores folder. They contain your board’s settings.
+
+# Start your first core
+
+If the original firmware starts, hold **C=** while you switch on the board. Release it when the MultiCore menu appears.
+
+![Boot menu with the available machines](img/boot-current.png)
+
+*The highlighted row is the machine you’re about to start.*
+
+## Finish setup
+
+Use **UP** and **DOWN** to choose an option and **RETURN** to continue. You can reopen the wizard later under **F8** → **Setup**.
+
+## Try the C64
+
+1. Press **F1** and select **TRX64U**.
+2. Press **RETURN**. Wait for the C64 screen.
+3. To switch machines, open the core menu and choose **F8** → **System** → **Return to host menu**.
+
+On the C64 keyboard, press **SHIFT** + **F7** for **F8**.
+
+**No return option?** Switch off, then hold **C=** as you switch back on.
+
+**Empty list?** Press **F5** to [install a core online](06-download.md) or **F3** to [add a file from your drive](05-file-browser.md).
+
+# Boot menu · F1
+
+Press **F1** to see your machines. Select one with **UP** or **DOWN** and press **RETURN** to start.
+
+![Boot menu with VIC-20 selected](img/boot-current.png)
+
+*The outline shows your selection. The auto badge marks the power-on default.*
+
+## Choose a different setup
+
+A **C** beside a machine means it has saved configurations. Press **RIGHT** to see them.
+
+![Saved configurations for the VIC-20](img/host-config-overlay.png)
+
+*Choose No config to ignore the default for this session.*
+
+Press **RETURN** to start with the highlighted configuration. Press **A** to make it the default.
+
+## If a core won’t start
+
+Read the line below the list. For **missing**, reconnect the drive. For **changed**, press **R** to check the file. For **damaged**, [download a fresh copy](06-download.md).
+
+[Change the default machine](07-edit-menu.md) or [show the menu every time](08-settings.md).
+
+# Browse files · F3
+
+Press **F3** and select your USB stick or SD card. Press **RETURN** to open it. **LEFT** takes you back one folder.
+
+![File Browser showing mounted drives](img/host-browser-media.png)
+
+*Choose the drive on the left. The right panel describes the selection.*
+
+## Add a machine
+
+1. Open the `cores` folder and select a `.cor` file.
+2. Press **A** to add it to the menu.
+3. Press **F1** to find it there.
+
+To try a core just once, press **S** instead of **A**.
+
+## Manage files
+
+| Key | Action |
+|---|---|
+| **C** | Copy the file to another folder |
+| **M** | Move the file |
+| **Z** | Open a ZIP archive |
+| **DEL** twice | Delete a file or empty folder |
+
+> **CAUTION** To remove only a menu entry, use [Edit menu](07-edit-menu.md). Deleting a file here removes it from the drive.
+
+# Download cores · F5
+
+Connect the board to your network. Insert an SD card or USB stick, then press **F5**.
+
+![Download list with the host at the top](img/host-download-list.png)
+
+*The first row updates MultiCore itself. Choose a row below it to install a machine.*
+
+## Install or update one core
+
+1. Press **R** to refresh the list.
+2. Choose a core and press **RETURN**. Follow the prompts.
+3. Press **F1** and select the new entry.
+
+Press **D** if you only want the file. You can [add it to the menu later](05-file-browser.md).
+
+## A copied core shows “no source”
+
+Open **F5** and refresh the list with **R**. Back up any custom build first. If the core still shows **no source**, pressing **I** can replace it with the registry version. Your settings and saves live in the core’s own folder.
+
+## Remove a core
+
+Select the installed core and press **DEL**. Confirm with **RETURN**. This removes its menu entries and core file. The folder with your settings and saves stays on the drive.
+
+**No connection?** [Build a ZIP on your computer](../download.html) and copy the extracted files to your drive.
+
+# Edit the menu · F7
+
+Press **F7** and highlight the entry you want to change.
+
+![Edit menu showing the selected entry](img/host-edit-menu.png)
+
+*Moving an entry leaves the default machine unchanged.*
+
+## Pick a favourite
+
+Press **A** to mark the selected machine as the default. Choose **Auto** in [System settings](08-settings.md) to start it at power-on.
+
+## The menu is full
+
+Remove an entry you no longer use with **DEL** twice. Its file stays on the drive. You can start it later from **F3** with **S**.
+
+## Organise the list
+
+- Press **+** to move an entry up or **-** to move it down.
+- Press **C** to rename it. Type the new name and press **RETURN**.
+
+
+Press **F1** to check the result.
+
+# System settings · F8
+
+Press **F8** or **SHIFT** + **F7** on the C64 keyboard.
+
+![System settings with the Host menu tab open](img/host-settings.png)
+
+*Use the numbered tabs to switch between host, network, flash and registry settings.*
+
+## Choose what starts at power-on
+
+Under **Host menu**, find the boot behaviour setting.
+
+| Choose | What happens |
+|---|---|
+| Menu | Wait for you to select a machine |
+| Auto | Start the [default machine](07-edit-menu.md) |
+| Last | Start the machine you used last |
+
+Hold **C=** at power-on to open the menu for one session.
+
+## Adjust the picture
+
+Press **V**. Choose a mode and press **RETURN**. If the picture looks right, press a key within eight seconds to keep it.
+
+![Picture page with display modes](img/host-picture-page.png)
+
+*The current mode is marked “now”.*
+
+## Find another setting
+
+Press **C=** + **SPACE** and type part of a setting’s name. Select a result and press **RETURN**.
+
+# Update MultiCore
+
+Use a **.txu** file when MultiCore is already installed. To change just one machine, use [F5 Download](06-download.md).
+
+## Prepare the update
+
+1. On [Download](../download.html), select **.txu** and the cores you want to update.
+2. Extract the ZIP on your computer. Copy the `txu` folder and `hostrecovery.bin` to the root of your drive.
+3. Copy the applications from `cores/apps` into the same folder on the drive. Leave the new core files on your computer for now.
+
+## Update the host first
+
+![Host update selected in the File Browser](img/host-browser-txu.png)
+
+*Check the filename and version before you continue.*
+
+1. Press **F3**, open `txu`, select the update and press **U**.
+2. Review the changes and both confirmation screens. Cancel if the file or version is wrong.
+3. Keep the power on while the board writes and verifies the update. Let it restart, or follow the restart prompt on older versions.
+
+> **WARNING** If you see “The flash may not boot”, keep the power on. Press **RETURN** to retry from memory. Leaving this screen may require a JTAG cable.
+
+## Replace the cores
+
+After the host update succeeds, copy the new `.cor` files to `cores`. Keep the existing subfolders with your ROMs, settings and saves.
+
+# Report a problem
+
+Write down what you selected, what you expected and what happened. Photograph any error message before leaving the screen.
+
+## Save a report
+
+1. Insert an SD card or USB stick.
+2. Press **F8** and open the **Host menu** tab.
+3. Select **Bug report** and press **RETURN**.
+4. Look in the `report` folder on your drive for the newest text file.
+
+If the problem occurs inside a core, check its own **F8** → **System** menu for a bug report option.
+
+## Before sharing
+
+Check the text for personal filenames and network addresses. Include the host version, core version and steps that reproduce the problem. Keep backups and ROM files private.
+
+[How to report a bug](../contribute.html)
+
+# Use a core
+
+A core turns your board into a particular machine. Choose it in [Boot menu](04-boot-menu.md) and press **RETURN**.
+
+## Open the running machine’s menu
+
+Press the board’s **Menu** button. Many cores also accept **F10** on a USB keyboard.
+
+![VIC-20 core menu](img/core-home-vc20.png)
+
+*Once a core starts, the function keys control that machine’s menu.*
+
+## Switch machines
+
+Open the core menu and choose **F8** → **System** → **Return to host menu**. Select another machine and press **RETURN**.
+
+## Load a game
+
+In cores with the common menu, press **F3** for **Library**. Browse to your game and press **RETURN** to see the available actions.
+
+![Core library with files and folders](img/core-library.png)
+
+*Choose a file that matches the machine you started.*
+
+| Machine | Try this |
+|---|---|
+| C64 | Mount a .d64 disk image |
+| VIC-20 | Run a .prg program |
+| Amiga | Mount an .adf disk in DF0 |
+| NES or SNES | Open a .nes or .sfc game |
+
+For a missing system file, see [ROMs](12-roms.md). The full reference below lists controls and supported formats by machine.
+
+# Add ROM files
+
+Some machines need a copy of their original system software before they can start. The ZIP contains no game files or proprietary ROMs.
+
+## Check what you need
+
+| Machine | Files to supply |
+|---|---|
+| TRX64U | None. It uses the board’s C64 ROMs. |
+| VIC-20, PAL | `basic.bin`, `kernal.bin`, `char.bin` |
+| Amiga 500 | A 256 or 512 KB Kickstart file ending in `.rom` |
+| NES or SNES | No system ROM. Some SNES games require extra chip firmware. |
+
+[Look up other machines and exact file sizes](installer.html#5-roms-per-core).
+
+## Put the files in the right folder
+
+1. Start the core once so it can create its folder.
+2. Read the missing filename and path on screen.
+3. Copy your ROMs into that core’s `roms` folder and start it again.
+
+For example, the VIC-20 looks for `cores/vc20/roms/basic.bin`. The Amiga 500 uses `cores/amiga/roms/`. Each machine needs its own copy.
+
+# Run other firmware
+
+You can start another firmware for one session while keeping MultiCore installed.
+
+## Try it once
+
+1. Copy your supported `.cfw` or `.ue2` file to USB or SD.
+2. Press **F3** and select the file.
+3. Press **S**. When asked **Start full firmware?**, press **RETURN** to start or another key to cancel.
+
+![Firmware selected in the File Browser](img/host-browser-cfw.png)
+
+*Use S for a single session. A adds an entry to your boot menu.*
+
+## Return to MultiCore
+
+Switch off and hold **C=** as you power on again.
+
+> **WARNING** An updater launched inside the other firmware can overwrite MultiCore if flash protection is off. For a permanent change, read [Restore the original firmware](14-recovery-and-way-back.md).
+
+# Recovery and restore
+
+First decide whether you want to run the original firmware once, restore it permanently or repair MultiCore.
+
+## Run the original firmware once
+
+Select its backup entry in **F1** and press **RETURN**. To get back to MultiCore, hold **C=** at the next power-on.
+
+## Restore the original firmware permanently
+
+> **WARNING** Restore removes MultiCore from flash. Use a backup from this board. Keep the power on throughout the write and verification.
+
+1. Open **F3** and find the backup `.cor` in `cores`.
+2. Select it and press **R**. Check the board and firmware details before confirming.
+3. Follow the prompts. Wait for successful verification and restart.
+
+If the screen says **The flash may not boot**, keep the power on and press **RETURN** to retry.
+
+## Repair a damaged host application
+
+If the screen stays dark after a failed update and the board has already restarted, the recovery program may be waiting for a file.
+
+Copy [hostrecovery.bin](https://github.com/Jondalar/TRX64U-MultiCore/releases/latest/download/hostrecovery.bin) to the root of a USB stick or SD card. Insert it and wait for recovery to finish.
+
+This repairs the host application only. For a damaged bitstream or a board that still won’t start, see the cable recovery instructions in the full reference below.
+
+# Troubleshooting
+
+## The screen says “Update FAILED”
+
+Keep the board powered. Photograph the entire message. If the host explicitly offers **RETURN** to retry, use it. Otherwise [record the problem](10-bug-report.md) without restarting.
+
+## The screen is blank
+
+During recovery, follow [Repair a damaged host](14-recovery-and-way-back.md). If the boot menu is running but your screen cannot display it, press **V**, **DOWN**, then **RETURN**. Press a key within eight seconds if the picture appears.
+
+## My old firmware starts
+
+Hold **C=** at power-on. Set the boot behaviour to **Menu** under [System settings](08-settings.md).
+
+## My core is missing
+
+Check that the drive is connected. If the file exists but has no menu entry, open **F3**, select the file and press **A**.
+
+## The machine asks for a ROM
+
+Check the exact filename, size and [ROM folder](12-roms.md). Files for one core do not automatically appear in another core’s folder.
+
+# Connect to your board
+
+> **WARNING** The host’s web page and FTP server have no password. Use a trusted private network.
+
+## Find the address
+
+Connect an Ethernet cable or open **F8** → **Network** → **WiFi** to configure wireless access. Look for the address next to LAN or WiFi at the top of the menu.
+
+![Network page with connection information](img/host-network.png)
+
+*Use the address shown on your own board.*
+
+## Open the web page
+
+On a computer on the same network, enter `http://` followed by the board’s address in your browser. You can view the menu and start a machine. Some actions need confirmation on the board.
+
+## Copy files over the network
+
+Use an FTP client on port **21**. Copy your core file to the drive’s `cores` folder. On the board, open **F3**, select the file and press **A**.
+
+# Glossary
+
+## What runs on the board?
+
+**Host** — MultiCore’s startup software. It shows the boot menu and starts the machine you choose.
+
+**Core** — A machine you can load, such as a VIC-20 or an Amiga.
+
+**ROM** — System software a machine needs to start. A game or disk image supplies different content.
+
+## Which file do I need?
+
+| Extension | Use |
+|---|---|
+| .cor | A machine or packaged firmware |
+| .ue2 or .cfw | An installer or firmware image. Check the filename and instructions. |
+| .txu | An update for an installed MultiCore host |
+| .u2a | An application used by the host or a core |
+
+## Where do downloads come from?
+
+The **registry** lists available cores and versions. Open it with **F5** on the board or [choose cores on the website](../download.html).

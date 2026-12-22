@@ -111,7 +111,8 @@ function renderCores() {
     }
     const file = element("td");
     const link = element("a", ".cor");
-    link.href = core.url;
+    link.href = core.file;
+    link.download = core.name;
     link.setAttribute("aria-label", `Download ${core.title} .cor`);
     file.append(link);
     row.append(file);
@@ -125,7 +126,6 @@ function renderCores() {
 
 function renderBoard() {
   const host = catalog.host[board.value];
-  byId("registry-index").href = `https://github.com/trx64-mc/registry/releases/download/index/index-${board.value}.json`;
   for (const box of firmware) {
     box.disabled = !host?.[box.value];
     if (box.disabled) box.checked = false;
@@ -137,7 +137,8 @@ function renderBoard() {
     for (const [kind, label] of [["ue2", "First install (.ue2)"], ["cfw", "First install (.cfw)"], ["txu", "Host update (.txu)"], ["INSTALL.md", "Installation guide"]]) {
       const item = element("li");
       const link = element("a", label);
-      link.href = host[kind].url;
+      link.href = kind === "INSTALL.md" ? "manual/02-installation.html" : host[kind].file;
+      if (kind !== "INSTALL.md") link.download = host[kind].name;
       item.append(link);
       links.append(item);
     }

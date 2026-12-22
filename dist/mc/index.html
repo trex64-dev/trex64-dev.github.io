@@ -1,103 +1,23 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Choose FPGA cores from the MultiCore registry and download a ZIP for your Ultimate board." />
-    <meta name="theme-color" content="#070a12" />
-    <title>TRX64 MultiCore — Downloads</title>
-    <link rel="stylesheet" href="../assets/site.css?v=20261117-1" />
-    <link rel="stylesheet" href="downloads.css?v=3" />
-    <script defer src="data/fflate.js"></script>
-    <script type="module" src="downloads.mjs?v=4"></script>
-  </head>
-  <body class="domain-page mc-page">
-    <header class="site-header site-header-v2">
-      <nav class="nav shell" aria-label="Primary navigation">
-        <a class="brand" href="../" aria-label="TRX64 home"><span class="brand-name">TRX64</span></a>
-        <div class="nav-links">
-          <a href="../reverse-engineering.html">Reverse Engineering</a>
-          <a href="../fpga-platform.html">FPGA Platform</a>
-          <a href="../examples.html">Projects</a>
-          <a href="../documentation.html">Documentation</a>
-          <a class="nav-github" href="https://github.com/Jondalar/TRX64U-MultiCore">GitHub</a>
-        </div>
-      </nav>
-    </header>
-
-    <main class="shell">
-      <section class="mc-intro" aria-labelledby="page-title">
-        <p class="domain-breadcrumb"><a href="../fpga-platform.html">FPGA Platform</a> / TRX64 MultiCore</p>
-        <h1 id="page-title">MultiCore downloads</h1>
-        <p>Pick your firmware and cores. Download one ZIP for your USB stick or SD card.</p>
-        <div class="mc-links">
-          <a href="https://github.com/Jondalar/TRX64U-MultiCore/releases/latest">Latest release</a>
-          <a href="https://github.com/trx64-mc/registry">Registry</a>
-          <a href="https://github.com/Jondalar/TRX64U-MultiCore/wiki">Wiki</a>
-        </div>
-      </section>
-
-      <p id="catalog-status" role="status">Loading the core registry…</p>
-      <noscript><p>Enable JavaScript to build a ZIP. Individual files are available from the release and the registry above.</p></noscript>
-      <div class="mc-layout" id="builder" hidden>
-        <section class="mc-config" aria-label="Core selection">
-          <div class="mc-options">
-            <label>FPGA
-              <select id="board">
-                <option value="t50">Artix-7 50T · C64 Ultimate / U64 Elite II</option>
-                <option value="t100">Artix-7 100T</option>
-              </select>
-            </label>
-            <fieldset class="mc-host">
-              <legend>Include firmware</legend>
-              <label><input type="checkbox" name="host" value="ue2" /> .ue2</label>
-              <label><input type="checkbox" name="host" value="cfw" /> .cfw</label>
-              <label><input type="checkbox" name="host" value="txu" /> .txu</label>
-            </fieldset>
-          </div>
-          <p class="mc-hint">First install · .ue2 or .cfw, depending on your firmware. Host update · .txu. Leave all unchecked for cores only.</p>
-
-          <h2>Core registry</h2>
-          <div class="mc-tools">
-            <label class="mc-search">Find a core <input id="search" type="search" placeholder="Name, ID or maintainer" /></label>
-            <label class="mc-toggle"><input id="test-cores" type="checkbox" /> Show test entries</label>
-            <button type="button" class="mc-clear" id="clear" disabled>Clear selection</button>
-          </div>
-          <p class="mc-registry-meta"><label class="mc-toggle"><input type="checkbox" id="all" aria-label="Select all visible cores" /> All</label><span class="mc-hint" id="core-count"></span><a id="registry-index">Download registry JSON</a></p>
-          <div class="mc-list" id="core-table">
-            <table aria-label="Core registry">
-              <thead><tr>
-                <th scope="col">Core</th><th scope="col">Version</th><th scope="col">State</th>
-                <th scope="col">Size</th><th scope="col">Maintainer</th><th scope="col">File</th>
-              </tr></thead>
-              <tbody id="cores"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <aside class="mc-side" aria-label="Downloads">
-          <section class="mc-panel" aria-labelledby="bundle-title">
-            <h2 id="bundle-title">Your bundle</h2>
-            <p class="mc-total" id="total" aria-live="polite"></p>
-            <p class="mc-hint" id="layout"></p>
-            <button type="button" class="button" id="build" disabled>Build ZIP</button>
-            <p class="mc-hint" id="build-status" role="status"></p>
-            <a id="save" class="mc-save" hidden>Download ZIP</a>
-          </section>
-          <section class="mc-panel" aria-labelledby="firmware-title">
-            <h2 id="firmware-title">Host firmware</h2>
-            <p class="mc-hint" id="release"></p>
-            <ul class="mc-files" id="firmware"></ul>
-          </section>
-        </aside>
-      </div>
-    </main>
-
-    <footer class="site-footer site-footer-v2">
-      <div class="footer-inner shell">
-        <div><p class="footer-brand">TRX64</p><p class="footer-note">C64 engineering environment.</p></div>
-        <nav class="footer-links" aria-label="Site links"><a href="../">System</a><a href="../fpga-platform.html">FPGA Platform</a><a href="../documentation.html">Documentation</a><a href="../legal.html">Legal Notice</a></nav>
-      </div>
-    </footer>
-  </body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRX64 MultiCore</title>
+<link rel="stylesheet" href="style.css"></head>
+<body class="home"><div class="wrap"><header class="mast"><a class="identity" href="./"><b>TRX64</b><i>/</i> MultiCore</a><nav class="links"><a href="manual/">Manual</a><a href="../">trx64.org ↗</a></nav></header>
+<main>
+<section class="hero">
+<div>
+<h1 class="brandmark"><img src="../assets/trx64-multicore.png" alt="TRX64U MultiCore"></h1>
+<p class="tagline">Switch FPGA cores on your C64 Ultimate without reflashing.</p>
+<div class="stats"><span id="version"></span><span id="count"></span></div>
+</div>
+<figure>
+<div class="screen"><img id="screen" src="manual/img/boot-current.png" alt="Boot menu"></div>
+<figcaption class="readout"><span id="caption">01 / Boot menu</span><div class="steps"></div><button id="toggle" aria-label="Pause slideshow">Ⅱ</button></figcaption>
+</figure>
+</section>
+<nav class="tiles" aria-label="Get started">
+<a href="install.html" style="--accent:var(--cyan)"><small>01</small><em>→</em><strong>Install</strong><p>Set up MultiCore on your C64 Ultimate.</p></a>
+<a href="download.html" style="--accent:var(--violet)"><small>02</small><em>→</em><strong>Download</strong><p>Choose firmware and cores for your ZIP.</p></a>
+<a href="contribute.html" style="--accent:var(--coral)"><small>03</small><em>→</em><strong>Contribute</strong><p>Port a core or work on the host.</p></a>
+</nav></main><script src="preview.js"></script>
+<footer class="foot"><a href="manual/release.html">Release notes</a><a href="manual/">User manual</a><a href="../legal.html">Legal notice</a></footer></div></body></html>
