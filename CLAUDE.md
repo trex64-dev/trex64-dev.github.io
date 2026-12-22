@@ -17,6 +17,7 @@ This repo contains no C64 media and is not a C64RE project — it only describes
 ## Layout and build
 
 - The site uses static HTML and CSS. The MultiCore download page uses browser JavaScript to assemble ZIPs.
+- Every ZIP holds `cores/<id>/<id>.source` for each core: the record by which F5 Download of a MultiCore host knows the core from the registry (`dist/mc/bundle.mjs`, `sourceRecords`).
 - Five pages: `dist/index.html` (system map), `dist/reverse-engineering.html`, `dist/fpga-platform.html`, `dist/examples.html` (project evidence), and `dist/documentation.html`. All share `dist/assets/site.css`; each page carries its own header/nav and footer markup — keep them in sync.
 - `dist/assets/` — screenshots (`*.png`) and the self-hosted `Sixtyfour` display font (OFL license alongside; keep it).
 - Deployment: GitHub Pages, repo `trex64-dev/trex64-dev.github.io` → https://trex64-dev.github.io. `.github/workflows/pages.yml` publishes `dist/` on every push to `main`.

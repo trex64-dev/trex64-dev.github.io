@@ -1,3 +1,13 @@
+// The record F5 Download of the board writes beside a core it installed (MultiCore: <medium>/cores/<id>/<id>.source). With it the board knows the core
+// from the registry and offers its updates. The registry is the one this catalog is made from.
+const REGISTRY = "trx64-mc/registry";
+export function sourceRecords(cores) {
+  return cores.map(core => ({
+    path: `cores/${core.id}/${core.id}.source`,
+    text: `url=https://github.com/${REGISTRY}\nname=${REGISTRY}\n`,
+  }));
+}
+
 export function bundleFiles(cores, host, formats) {
   const firstInstall = formats.includes("ue2") || formats.includes("cfw");
   const files = cores.map(core => ({ ...core, path: firstInstall ? core.name : `cores/${core.name}` }));
@@ -23,7 +33,7 @@ export function bundleFiles(cores, host, formats) {
   return files;
 }
 
-export async function makeBundle(files, zip, progress, load = fetch) {
+export async function makeBundle(files, zip, progress, load = fetch, records = []) {
   const contents = Object.create(null);
   const sources = [];
   for (const [index, item] of files.entries()) {
@@ -46,6 +56,7 @@ export async function makeBundle(files, zip, progress, load = fetch) {
       ...(item.version && { version: item.version }),
     });
   }
+  for (const record of records) contents[record.path] = new TextEncoder().encode(record.text);
   contents["BUNDLE-SOURCES.json"] = new TextEncoder().encode(JSON.stringify(sources, null, 2) + "\n");
   progress(files.length, files.length);
   return zip(contents, { level: 0 });
