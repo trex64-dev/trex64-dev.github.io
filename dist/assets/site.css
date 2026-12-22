@@ -1509,7 +1509,7 @@ h1 .cycle {
 
 .execution-paths {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .execution-path {
@@ -1520,7 +1520,6 @@ h1 .cycle {
 }
 
 .execution-path:last-child { border-right: 0; }
-.execution-path-partial { border-bottom: 3px solid var(--cyan); }
 .execution-path-large { border-bottom: 3px solid var(--coral); }
 .execution-path-firmware { border-bottom: 3px solid var(--amber); }
 
@@ -1533,7 +1532,6 @@ h1 .cycle {
   text-transform: uppercase;
 }
 
-.execution-path-partial .path-kicker { color: var(--cyan); }
 .execution-path-large .path-kicker { color: var(--coral); }
 .execution-path-firmware .path-kicker { color: var(--amber); }
 
@@ -1810,7 +1808,6 @@ h1 .cycle {
 @media (max-width: 920px) {
   .execution-paths { grid-template-columns: 1fr; }
   .execution-path { border-right: 0; border-bottom: 1px solid var(--line); }
-  .execution-path-partial { border-left: 3px solid var(--cyan); }
   .execution-path-large { border-left: 3px solid var(--coral); }
   .execution-path-firmware { border-left: 3px solid var(--amber); border-bottom: 0; }
   .platform-products { grid-template-columns: 1fr; }
@@ -2264,7 +2261,7 @@ h1 .cycle {
 .schematic-split,
 .schematic-paths {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 10px;
 }

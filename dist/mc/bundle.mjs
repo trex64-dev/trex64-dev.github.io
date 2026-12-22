@@ -1,12 +1,14 @@
-export function bundleFiles(cores, host, mode) {
-  const firstInstall = mode === "ue2" || mode === "cfw";
+export function bundleFiles(cores, host, formats) {
+  const firstInstall = formats.includes("ue2") || formats.includes("cfw");
   const files = cores.map(core => ({ ...core, path: firstInstall ? core.name : `cores/${core.name}` }));
   for (const { notice, repository } of cores) {
     if (notice) files.push({ ...notice, repository, path: `notices/${notice.name}` });
   }
-  if (mode !== "cores") {
-    const installer = host[mode];
-    files.push({ ...installer, path: firstInstall ? installer.name : `txu/${installer.name}` });
+  for (const format of formats) {
+    const installer = host[format];
+    files.push({ ...installer, path: format === "txu" ? `txu/${installer.name}` : installer.name });
+  }
+  if (formats.length) {
     for (const name of ["INSTALL.md", "ROMS.txt", "hostrecovery.bin"]) {
       files.push({ ...host[name], path: name });
     }

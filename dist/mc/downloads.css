@@ -17,7 +17,7 @@
   align-items: start;
 }
 .mc-options, .mc-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
-.mc-options label, .mc-search { display: grid; flex: 1 1 220px; gap: 6px; min-width: 0; }
+.mc-options > label, .mc-search { display: grid; flex: 1 1 220px; gap: 6px; min-width: 0; }
 .mc-page select, .mc-page input[type="search"], .mc-clear {
   min-width: 0;
   padding: 9px 12px;
@@ -65,3 +65,10 @@
   .mc-layout { grid-template-columns: minmax(0, 1fr); }
   .mc-list { max-height: 58vh; overflow-y: auto; }
 }
+
+.mc-host { display: flex; gap: 16px; border: 0; padding: 0; margin: 0; min-width: 0; flex-wrap: wrap; }
+.mc-host legend { padding: 0; }
+.mc-host label { display: flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.mc-registry-meta { align-items: center; padding-left: 15px; }
+.mc-registry-meta input, .mc-host input { margin: 0; }
+.mc-registry-meta a { margin-left: auto; }

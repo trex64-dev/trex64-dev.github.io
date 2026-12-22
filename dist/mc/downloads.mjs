@@ -1,8 +1,11 @@
-import { bundleFiles, makeBundle } from "./bundle.mjs";
+import { bundleFiles, makeBundle } from "./bundle.mjs?v=2";
 
 const byId = id => document.getElementById(id);
 const board = byId("board");
-const mode = byId("mode");
+const firmware = [...document.querySelectorAll('input[name="host"]')];
+const formats = () => firmware.filter(box => box.checked).map(box => box.value);
+const all = byId("all");
+let matching = [];
 const search = byId("search");
 const testCores = byId("test-cores");
 const clear = byId("clear");
@@ -14,12 +17,16 @@ const selected = new Set();
 let catalog;
 let downloadUrl;
 
-const modes = {
-  ue2: ["For stock firmware. Place the installer and cores in the same folder.", "Installer, cores and apps in one folder"],
-  cfw: ["Use this installer only with firmware that accepts the MultiCore .cfw update.", "Installer, cores and apps in one folder"],
-  txu: ["For a board already running MultiCore. Apply the host update before starting the selected cores.", "Update in txu/ · cores in cores/ · apps in cores/apps/"],
-  cores: ["For a board with a compatible MultiCore host.", "Core files in cores/"],
-};
+function maintainer(core) {
+  return core.maintainer === "Jondalar" ? "dkl/trx" : core.maintainer;
+}
+
+function syncAll() {
+  const count = matching.filter(core => selected.has(core.id)).length;
+  all.disabled = matching.length === 0;
+  all.checked = count > 0 && count === matching.length;
+  all.indeterminate = count > 0 && count < matching.length;
+}
 
 function size(bytes) {
   return `${(bytes / 1e6).toFixed(1)} MB`;
@@ -40,7 +47,7 @@ function currentFiles() {
   return bundleFiles(
     currentCores().filter(core => selected.has(core.id)),
     catalog.host[board.value],
-    mode.value,
+    formats(),
   );
 }
 
@@ -54,8 +61,13 @@ function resetDownload() {
 
 function updateSummary() {
   resetDownload();
-  byId("mode-hint").textContent = modes[mode.value][0];
-  byId("layout").textContent = modes[mode.value][1];
+  syncAll();
+  const types = formats();
+  const install = types.includes("ue2") || types.includes("cfw");
+  byId("layout").textContent = [
+    install ? "Installers and cores at ZIP root" : "Cores in cores/",
+    types.includes("txu") ? "Update in txu/" : "",
+  ].filter(Boolean).join(" · ");
   clear.disabled = selected.size === 0;
   try {
     const files = currentFiles();
@@ -71,10 +83,11 @@ function updateSummary() {
 
 function renderCores() {
   const query = search.value.trim().toLowerCase();
-  const matching = currentCores().filter(core =>
+  matching = currentCores().filter(core =>
     (testCores.checked || core.listed !== "test") &&
-    [core.title, core.id, core.maintainer].some(value => value.toLowerCase().includes(query)),
+    [core.title, core.id, core.maintainer, maintainer(core)].some(value => value.toLowerCase().includes(query)),
   );
+  syncAll();
   list.replaceChildren();
   for (const core of matching) {
     const row = element("li");
@@ -91,7 +104,7 @@ function renderCores() {
     const listing = core.listed === "test" ? " · test entry" : "";
     identity.append(
       element("strong", core.title),
-      element("span", `${core.version} · ${core.state}${listing} · ${size(core.size)} · ${core.maintainer}`, "mc-meta"),
+      element("span", `${core.version} · ${core.state}${listing} · ${size(core.size)} · ${maintainer(core)}`, "mc-meta"),
     );
     label.append(check, identity);
     const link = element("a", ".cor");
@@ -109,8 +122,10 @@ function renderCores() {
 function renderBoard() {
   const host = catalog.host[board.value];
   byId("registry-index").href = `https://github.com/trx64-mc/registry/releases/download/index/index-${board.value}.json`;
-  for (const option of mode.options) option.disabled = option.value !== "cores" && !host;
-  if (mode.selectedOptions[0].disabled) mode.value = "cores";
+  for (const box of firmware) {
+    box.disabled = !host?.[box.value];
+    if (box.disabled) box.checked = false;
+  }
   byId("release").textContent = host ? `Release ${catalog.release}` : "There is no host package for this FPGA.";
   const links = byId("firmware");
   links.replaceChildren();
@@ -131,7 +146,15 @@ board.addEventListener("change", () => {
   selected.clear();
   renderBoard();
 });
-mode.addEventListener("change", updateSummary);
+for (const box of firmware) box.addEventListener("change", updateSummary);
+all.addEventListener("change", () => {
+  for (const core of matching) {
+    if (all.checked) selected.add(core.id);
+    else selected.delete(core.id);
+  }
+  renderCores();
+  updateSummary();
+});
 search.addEventListener("input", renderCores);
 testCores.addEventListener("change", () => {
   if (!testCores.checked) {
@@ -151,9 +174,9 @@ clear.addEventListener("click", () => {
 
 build.addEventListener("click", async () => {
   const files = currentFiles();
-  const filename = `trx64-multicore-${board.value}-${mode.value}-${catalog.release}.zip`;
+  const filename = `trx64-multicore-${board.value}-${formats().join("-") || "cores"}-${catalog.release}.zip`;
   resetDownload();
-  const controls = [board, mode, search, testCores, clear, build, ...list.querySelectorAll("input")];
+  const controls = [board, ...firmware, all, search, testCores, clear, build, ...list.querySelectorAll("input")].filter(control => !control.disabled);
   for (const control of controls) control.disabled = true;
   try {
     const bytes = await makeBundle(files, fflate.zipSync, (index, total, name) => {

@@ -7,9 +7,9 @@
     <meta name="theme-color" content="#070a12" />
     <title>TRX64 MultiCore — Downloads</title>
     <link rel="stylesheet" href="../assets/site.css?v=20261117-1" />
-    <link rel="stylesheet" href="downloads.css" />
+    <link rel="stylesheet" href="downloads.css?v=2" />
     <script defer src="data/fflate.js"></script>
-    <script type="module" src="downloads.mjs"></script>
+    <script type="module" src="downloads.mjs?v=2"></script>
   </head>
   <body class="domain-page mc-page">
     <header class="site-header site-header-v2">
@@ -48,16 +48,14 @@
                 <option value="t100">Artix-7 100T</option>
               </select>
             </label>
-            <label>Package
-              <select id="mode">
-                <option value="ue2">First install · .ue2</option>
-                <option value="cfw">First install · .cfw</option>
-                <option value="txu">Host update · .txu</option>
-                <option value="cores">Cores only</option>
-              </select>
-            </label>
+            <fieldset class="mc-host">
+              <legend>Include firmware</legend>
+              <label><input type="checkbox" name="host" value="ue2" /> .ue2</label>
+              <label><input type="checkbox" name="host" value="cfw" /> .cfw</label>
+              <label><input type="checkbox" name="host" value="txu" /> .txu</label>
+            </fieldset>
           </div>
-          <p class="mc-hint" id="mode-hint"></p>
+          <p class="mc-hint">First install · .ue2 or .cfw, depending on your firmware. Host update · .txu. Leave all unchecked for cores only.</p>
 
           <h2>Core registry</h2>
           <div class="mc-tools">
@@ -65,7 +63,7 @@
             <label class="mc-toggle"><input id="test-cores" type="checkbox" /> Show test entries</label>
             <button type="button" class="mc-clear" id="clear" disabled>Clear selection</button>
           </div>
-          <p class="mc-registry-meta"><span class="mc-hint" id="core-count"></span><a id="registry-index">Download registry JSON</a></p>
+          <p class="mc-registry-meta"><label class="mc-toggle"><input type="checkbox" id="all" aria-label="Select all visible cores" /> All</label><span class="mc-hint" id="core-count"></span><a id="registry-index">Download registry JSON</a></p>
           <ul class="mc-list" id="cores"></ul>
         </section>
 
