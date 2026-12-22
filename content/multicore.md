@@ -78,6 +78,8 @@ Press **F1** to see your machines. Select one with **UP** or **DOWN** and press 
 
 *The outline shows your selection. The auto badge marks the power-on default.*
 
+The menu holds up to **256 entries**. Press **+** or **−** to move one page. Hold **SHIFT** with either key to jump four pages.
+
 ## Choose a different setup
 
 A **C** beside a machine means it has saved configurations. Press **RIGHT** to see them.
@@ -100,7 +102,7 @@ Press **F3** and select your USB stick or SD card. Press **RETURN** to open it. 
 
 ![File Browser showing mounted drives](img/host-browser-media.png)
 
-*Choose the drive on the left. The right panel describes the selection.*
+*Choose the drive on the left. Stop scrolling to see file details on the right.*
 
 ## Add a machine
 
@@ -139,7 +141,9 @@ Press **D** if you only want the file. You can [add it to the menu later](05-fil
 
 ## A copied core shows “no source”
 
-Open **F5** and refresh the list with **R**. Back up any custom build first. If the core still shows **no source**, pressing **I** can replace it with the registry version. Your settings and saves live in the core’s own folder.
+Press **R** in **F5 Download**. MultiCore recognises matching registry versions even if you copied the core by hand, by FTP or from a ZIP.
+
+If **no source** remains, back up any custom build before pressing **I**. This replaces the core with the registry version and keeps your settings and saves.
 
 ## Remove a core
 
@@ -205,7 +209,13 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 
 # Update MultiCore
 
-Use a **.txu** file when MultiCore is already installed. To change just one machine, use [F5 Download](06-download.md).
+**From 0.3.5 or 0.3.6** — Update the host first. Version 0.3.7 imports your boot menu automatically.
+
+> **WARNING** If you go back to 0.3.6 or earlier, the boot menu will be empty. Use [F3](05-file-browser.md) to add your cores again. Your cores, ROMs and saves stay on the drive.
+
+**From 0.2.x through 0.3.4** — Follow section 3a of the [installation guide](installer.md).
+
+**Only updating cores?** Use [F5 Download](06-download.md). Core updates are independent of host releases.
 
 ## Prepare the update
 
@@ -221,13 +231,15 @@ Use a **.txu** file when MultiCore is already installed. To change just one mach
 
 1. Press **F3**, open `txu`, select the update and press **U**.
 2. Review the changes and both confirmation screens. Cancel if the file or version is wrong.
-3. Keep the power on while the board writes and verifies the update. Let it restart, or follow the restart prompt on older versions.
+3. Keep the power on while the board writes and verifies the update. If the board does not restart automatically, switch it off and on after verification succeeds.
 
 > **WARNING** If you see “The flash may not boot”, keep the power on. Press **RETURN** to retry from memory. Leaving this screen may require a JTAG cable.
 
-## Replace the cores
+## Update the cores
 
-After the host update succeeds, copy the new `.cor` files to `cores`. Keep the existing subfolders with your ROMs, settings and saves.
+Leave the `.txu` file in `/txu`. The new host may need it when you first open **F5 Download**.
+
+Use [F5 Download](06-download.md) or copy the new `.cor` files to `/cores`. Keep the existing subfolders with your ROMs, settings and saves.
 
 # Report a problem
 
