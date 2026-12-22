@@ -21,14 +21,25 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Prepare verified MultiCore download assets
         run: python3 tools/prepare-mc-downloads.py
+      - name: Render the manual for the selected MultiCore release
+        run: |
+          python3 -m pip install Markdown==3.9 nh3==0.3.2
+          python3 tools/build-mc-manual.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
-      - id: deployment
+      # GitHub sometimes does not list the artifact yet that the step above uploaded ("Found 0 artifacts"): one more try after 30 seconds
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.first.outcome == 'failure'
+        run: sleep 30
+      - id: second
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4
