@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - name: Prepare verified MultiCore download assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/prepare-mc-downloads.py
       - name: Render the manual for the selected MultiCore release
         run: |

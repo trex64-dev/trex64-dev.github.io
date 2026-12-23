@@ -5,6 +5,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,11 +28,16 @@ PARTS = {"t50": "0362c093", "t100": "03631093"}
 
 
 def fetch(url):
-    return subprocess.check_output([
+    # The GitHub API refuses requests without a login after a few per hour and address (403), and the build machines share their addresses: the workflow's
+    # token is sent, to the API only and over stdin, so that it stands in no command line and in no error message.
+    token = os.environ.get("GITHUB_TOKEN", "")
+    header = f"Authorization: Bearer {token}\n" if token and url.startswith("https://api.github.com/") else ""
+    return subprocess.run([
         "curl", "--fail", "--silent", "--show-error", "--location",
         "--proto", "=https", "--proto-redir", "=https",
-        "--retry", "2", "--max-time", "45", "--user-agent", "TRX64-website", url,
-    ])
+        "--retry", "4", "--retry-delay", "15", "--retry-all-errors", "--max-time", "45", "--user-agent", "TRX64-website",
+        *(["--header", "@-"] if header else []), url,
+    ], input=header.encode(), stdout=subprocess.PIPE, check=True).stdout
 
 
 def asset(url, size, sha256):
