@@ -51,7 +51,10 @@ shutil.copyfile(root.parent / "assets/multicore-boot-menu.png", folder / "img/bo
 # Only show edited instructions for the release they were checked against.
 guide = root.parents[1] / "content" / "multicore.md"
 references = {}
-if tag in {"v0.3.6", "v0.3.7"}:
+if tag == "v0.3.8":
+    # The release notes confirm network drives shipped. §16.4 still carries a draft label.
+    key = "16-network-services"
+    docs[key] = docs[key].replace("; in development, T352, in no release yet", "")
     chapters = re.split(r"(?m)(?=^# )", guide.read_text().strip())[1:]
     if len(chapters) != len(docs):
         raise ValueError("Guide and release chapter counts differ")

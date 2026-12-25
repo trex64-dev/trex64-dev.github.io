@@ -64,6 +64,8 @@ def host_files(release):
     names.update({name: name for name in (
         "INSTALL.md", "ROMS.txt", "hostrecovery.bin", "trex_crt.u2a", "unzip.u2a", "registry.u2a",
     )})
+    if "netdrives.u2a" in assets:
+        names["netdrives.u2a"] = "netdrives.u2a"
     return {key: release_asset(assets[name]) for key, name in names.items()}
 
 

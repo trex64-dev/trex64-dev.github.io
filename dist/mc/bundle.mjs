@@ -25,6 +25,7 @@ export function bundleFiles(cores, host, formats) {
     for (const name of ["trex_crt.u2a", "unzip.u2a"]) {
       files.push({ ...host[name], path: firstInstall ? name : `cores/apps/${name}` });
     }
+    if (firstInstall && host["netdrives.u2a"]) files.push({ ...host["netdrives.u2a"], path: "netdrives.u2a" });
     if (firstInstall) files.push({ ...host["registry.u2a"], path: "registry.u2a" });
   }
   if (new Set(files.map(item => item.path.toLowerCase())).size !== files.length) {

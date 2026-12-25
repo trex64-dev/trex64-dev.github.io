@@ -4,7 +4,7 @@ MultiCore lets you choose which machine to run when you switch on your C64 Ultim
 
 ## Check your board
 
-This release is tested on the C64 Ultimate with an **XC7A50T** FPGA. Some C64C Ultimate boards have an XC7A100T. If the installer says it has no bitstream for your board, stop.
+Version **0.3.8** supports the **XC7A50T** FPGA. Some C64C and C77 boards use the XC7A100T. The installer stops on those boards before writing to flash.
 
 ## Get ready
 
@@ -27,7 +27,7 @@ The installer backs up your original firmware and settings to your USB stick or 
 1. Open [Download](../download.html). Choose **.ue2** for stock Commodore firmware 1.1.0. Use **.cfw** only if your current firmware accepts that installer.
 2. Select **TRX64U** for a first test. It runs the C64 using the ROMs on your board.
 3. Choose **Build ZIP**, then **Download ZIP**.
-4. Extract the ZIP to the root of your stick or card. Keep the installer, cores and applications together. Leave `hostrecovery.bin` at the root.
+4. Extract the ZIP to the root of your stick or card. Keep the installer, cores and applications together, including `netdrives.u2a` for network drives. Leave `hostrecovery.bin` at the root.
 
 ## Run the installer
 
@@ -98,11 +98,15 @@ Read the line below the list. For **missing**, reconnect the drive. For **change
 
 # Browse files · F3
 
-Press **F3** and select your USB stick or SD card. Press **RETURN** to open it. **LEFT** takes you back one folder.
+Press **F3** and select your USB stick, SD card or [network drive](16-network-services.md). Press **RETURN** to open it. **LEFT** takes you back one folder.
 
 ![File Browser showing mounted drives](img/host-browser-media.png)
 
 *Choose the drive on the left. Stop scrolling to see file details on the right.*
+
+## Find your cores
+
+Look for `/cores` or `/MultiCore/cores` on your drive. MultiCore checks both locations, including on SD cards with several partitions. Keep using the folder that already contains your cores.
 
 ## Add a machine
 
@@ -181,7 +185,11 @@ Press **F8** or **SHIFT** + **F7** on the C64 keyboard.
 
 ![System settings with the Host menu tab open](img/host-settings.png)
 
-*Use the numbered tabs to switch between host, network, flash and registry settings.*
+*Use the numbered tabs to switch settings. Version 0.3.8 adds Network drives on tab 5.*
+
+## Connect a NAS or PC
+
+Open **Network drives** (tab **5**) and press **A**. Follow the [network drive instructions](16-network-services.md) to add and test a share.
 
 ## Choose what starts at power-on
 
@@ -209,7 +217,7 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 
 # Update MultiCore
 
-**From 0.3.5 or 0.3.6** — Update the host first. Version 0.3.7 imports your boot menu automatically.
+**From 0.3.5, 0.3.6 or 0.3.7** — Use the **.txu** update for 0.3.8. Your boot menu and settings stay in place. Update the host before replacing any cores.
 
 > **WARNING** If you go back to 0.3.6 or earlier, the boot menu will be empty. Use [F3](05-file-browser.md) to add your cores again. Your cores, ROMs and saves stay on the drive.
 
@@ -221,7 +229,7 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 
 1. On [Download](../download.html), select **.txu** and the cores you want to update.
 2. Extract the ZIP on your computer. Copy the `txu` folder and `hostrecovery.bin` to the root of your drive.
-3. Copy the applications from `cores/apps` into the same folder on the drive. Leave the new core files on your computer for now.
+3. Copy the applications from `cores/apps` into the `apps` folder beside your installed cores. Leave the new core files on your computer for now.
 
 ## Update the host first
 
@@ -230,16 +238,26 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 *Check the filename and version before you continue.*
 
 1. Press **F3**, open `txu`, select the update and press **U**.
-2. Review the changes and both confirmation screens. Cancel if the file or version is wrong.
-3. Keep the power on while the board writes and verifies the update. If the board does not restart automatically, switch it off and on after verification succeeds.
+2. If flash protection is on, check the prompt below.
+3. Review the changes. Cancel if the file or version is wrong.
+4. Keep the power on until the board confirms the write and verification. If it does not restart automatically, switch it off and on.
+
+## If flash protection is on
+
+- **Deactivate once and update?** Press **RETURN** to allow this update. The host continues immediately.
+- **Deactivate and reboot?** Press **RETURN** to restart the board. Open the update again after the restart.
+
+These prompts also apply to host updates from **F5**. Press **←** to cancel.
 
 > **WARNING** If you see “The flash may not boot”, keep the power on. Press **RETURN** to retry from memory. Leaving this screen may require a JTAG cable.
 
 ## Update the cores
 
-Leave the `.txu` file in `/txu`. The new host may need it when you first open **F5 Download**.
+**Keep the update file in `/txu`.** The host can load the registry app from it when you open **F5** and the network drive library when you first connect to a share.
 
-Use [F5 Download](06-download.md) or copy the new `.cor` files to `/cores`. Keep the existing subfolders with your ROMs, settings and saves.
+Use [F5 Download](06-download.md) or copy the new `.cor` files into your existing cores folder. Keep the subfolders with your ROMs, settings and saves.
+
+The first time you start a core after this update, MultiCore copies it to flash again. Later starts skip the copy while that core is still in flash.
 
 # Report a problem
 
@@ -314,6 +332,8 @@ Some machines need a copy of their original system software before they can star
 2. Read the missing filename and path on screen.
 3. Copy your ROMs into that core’s `roms` folder and start it again.
 
+Paths below start at the root of your drive. If you use the MultiCore folder, prefix each path with `/MultiCore/`.
+
 For example, the VIC-20 looks for `cores/vc20/roms/basic.bin`. The Amiga 500 uses `cores/amiga/roms/`. Each machine needs its own copy.
 
 # Run other firmware
@@ -376,6 +396,10 @@ During recovery, follow [Repair a damaged host](14-recovery-and-way-back.md). If
 
 Hold **C=** at power-on. Set the boot behaviour to **Menu** under [System settings](08-settings.md).
 
+## My settings are missing
+
+If the host says it is using defaults, reconnect the SD card or USB stick that holds your settings and restart the board.
+
 ## My core is missing
 
 Check that the drive is connected. If the file exists but has no menu entry, open **F3**, select the file and press **A**.
@@ -396,6 +420,23 @@ Connect an Ethernet cable or open **F8** → **Network** → **WiFi** to configu
 
 *Use the address shown on your own board.*
 
+## Add a network drive
+
+Share a folder on your NAS or PC. For SMB, give a user access to the share. For NFS, allow the board’s IP address.
+
+1. Open **F8 → Network drives** (tab **5**) and press **A**.
+2. Name the drive, for example `Games`. Choose **SMB share** (SMB 2 or 3) or **NFS export** (NFS 3 over TCP).
+3. Enter the server name or IP address. Enter the folder separately.
+4. For SMB, enter the share name, for example `Games/roms`, then your username and password. For NFS, enter the export path, for example `/volume1/roms`.
+5. Leave **Read only** selected for browsing. To copy files back, choose **Read and write** and allow writes on the server.
+6. Choose whether to connect at startup. Select the saved drive and press **T** to test it.
+
+Open **F3** and select the drive beside SD and USB. You can also open it from the core’s Library.
+
+**Library missing?** After an update, leave the original `.txu` in `/txu` on your card or stick for the first connection.
+
+**Offline?** Press **T** and check the message below the list. Press **RETURN** to edit the drive. **DEL** followed by **RETURN** removes the connection and leaves the server files intact.
+
 ## Open the web page
 
 On a computer on the same network, enter `http://` followed by the board’s address in your browser. You can view the menu and start a machine. Some actions need confirmation on the board.
@@ -413,6 +454,8 @@ Use an FTP client on port **21**. Copy your core file to the drive’s `cores` f
 **Core** — A machine you can load, such as a VIC-20 or an Amiga.
 
 **ROM** — System software a machine needs to start. A game or disk image supplies different content.
+
+**Cores folder** — Either `/cores` or `/MultiCore/cores` on your drive. It holds the core files and their folders for settings, ROMs and saves.
 
 ## Which file do I need?
 

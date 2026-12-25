@@ -1,4 +1,4 @@
-import { bundleFiles, makeBundle, sourceRecords } from "./bundle.mjs?v=3";
+import { bundleFiles, makeBundle, sourceRecords } from "./bundle.mjs?v=4";
 
 const byId = id => document.getElementById(id);
 const board = byId("board");
