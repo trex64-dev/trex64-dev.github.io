@@ -9,11 +9,11 @@ Version **0.4.0** runs on both FPGAs of these boards:
 | FPGA | Board |
 |---|---|
 | **XC7A50T** | C64 Ultimate, Ultimate 64 Elite II |
-| **XC7A100T** | Some C64C Ultimate |
+| **XC7A100T** | C64C Ultimate with this chip, beige and Starlight |
 
 **Not sure which one you have?** Choose the XC7A50T. A wrong choice does no harm: the installer holds the host for both FPGAs, picks the right one and skips cores for the other. It tells you when it leaves cores out. Get the right ones with [F5](06-download.md) afterwards. Once MultiCore runs, **F8** shows your FPGA.
 
-There are fewer cores for the XC7A100T so far.
+MultiCore was tested successfully in the team on the C64C Ultimate in beige and Starlight with the XC7A100T. More cores for it follow.
 
 ## Get ready
 
