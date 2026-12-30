@@ -71,7 +71,7 @@ header = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta nam
 <link rel="stylesheet" href="../reader.css"><script defer src="../reader.js"></script></head>
 <body><div class="wrap reader"><header class="mast"><a class="identity" href="../"><b>TRX64</b><i>/</i> MultiCore</a>
 <nav class="links"><a href="../install.html">Install</a><a href="../download.html">Download</a></nav></header>"""
-footer = """<footer class="foot"><a href="release.html">Release notes</a><a href="./">User manual</a>
+footer = """<footer class="foot"><a href="release.html">Release notes</a><a href="./">User manual</a><a href="../support.html">Support</a>
 <a href="../../legal.html">Legal notice</a></footer></div></body></html>"""
 titles = {key: value.splitlines()[0].lstrip("# ") for key, value in docs.items()}
 titles.update(installer="Release installation guide", release="Release notes")

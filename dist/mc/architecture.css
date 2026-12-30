@@ -28,3 +28,5 @@
 .dia :is(.ln,.ld){fill:none;stroke:var(--muted);stroke-width:1.4}
 .dia .ld{stroke-dasharray:5 4}
 .dia .ar{fill:var(--muted)}
+.dia .sl{fill:#c7cfe0;font-size:11.5px;paint-order:stroke;stroke:#0a0f1b;stroke-width:5px;stroke-linejoin:round}
+.dia .lf{fill:none;stroke:#39425a;stroke-width:1.2;stroke-dasharray:3 4}

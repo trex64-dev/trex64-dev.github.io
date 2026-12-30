@@ -1000,12 +1000,12 @@ h1 .cycle {
   }
 
   .brand-name span,
-  .nav-links a:not(.nav-github) {
+  .nav-links a:not(.nav-github):not([href="mc/"]) {
     display: none;
   }
 
   .nav-links {
-    gap: 0;
+    gap: 18px;
   }
 
   .hero {
@@ -3038,13 +3038,19 @@ h1 .cycle {
   }
 }
 
-@media (max-width: 860px) and (min-width: 641px) {
+@media (max-width: 920px) and (min-width: 641px) {
   .site-header-v2 .nav-links {
     gap: 18px;
     font-size: 0.76rem;
   }
 
   .site-header-v2 .nav-links a[href="documentation.html"] {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) and (min-width: 641px) {
+  .site-header-v2 .nav-links a[href="examples.html"] {
     display: none;
   }
 }

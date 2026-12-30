@@ -1,4 +1,4 @@
-from dia import D
+from dia import D, Q
 A={}
 def reg(d): A[d.name]=d
 # --- context
@@ -139,32 +139,65 @@ d.box(675,332,280,72,'legacy/',['fullcore.bit, fullcore.app: the scratch','copy 
 d.arrow((675,80),(630,80))
 d.text(675,430,'boot.cfg: in the root of the drive,','t2'); d.text(675,445,'or with the settings in MultiCore/trx','t2')
 reg(d)
-# --- 7d
-d=D('startup',1100,640,'Start-up: from power on to the menu, start of a core, and the return to the host')
-d.group(10,10,1080,176,'A  Power on to the menu')
-xs=[(30,'1  Power on',['FPGA loads the host','bitstream from 0x000000'],'bh'),(240,'2  Boot ROM',['waits for DDR2, checks the','application against the guard'],'bh'),(450,'3  Host application',['settings, network, media,','picture'],'ba'),(660,'4  Decision',['keys, boot behaviour,','default entry'],'bw'),(870,'5  Boot menu',['or the start of the','default or last core'],'bg')]
-for x,t,l,c in xs: d.box(x,46,200 if x!=870 else 200,60,t,l,c)
-for x in (230,440,650,860): d.arrow((x,76),(x+10,76))
-d.box(240,126,200,50,'Recovery program',['when the guard does not match'],'bx2')
-d.arrow((340,106),(340,126)); d.arrow((440,151),(550,151),(550,106),label='repairs the application',at=(560,155),anchor='start')
-d.text(870,130,'Safe start: hold C= or fire;','t2'); d.text(870,145,'the menu always shows','t2')
-d.arrow((864,136),(760,136),(760,106),cls='ld')
-d.group(10,206,1080,268,'B  Start of a core')
-ys=[(30,'6  Check',['.cor header and manifest,','IDCODE = this FPGA'],'bh'),(240,'7  Scratch copy',['same core as last time: used;','else copied to /Flash/legacy'],'bh'),(450,'8  Hand-over',['core folder, start file,','flash lock if it is set'],'bh'),(660,'9  IPROG',['WBSTAR = the address of the','bitstream copy in the flash'],'bw'),(870,'10  Core',['own boot ROM and app; reads','its .cfg and ROMs, runs'],'bc')]
-for x,t,l,c in ys: d.box(x,242,200,60,t,l,c)
-for x in (230,440,650,860): d.arrow((x,272),(x+10,272))
-d.arrow((1055,106),(1055,196),(130,196),(130,242))
-d.box(450,336,410,58,"Way 2: by a power cycle",['One-shot record in the flash, the ESP32 module switches the power,','the boot ROM of the host does the IPROG at once'],'bw')
-d.arrow((550,302),(550,336)); d.arrow((860,365),(970,365),(970,302))
-d.text(450,416,"Way 2 is for the maker's firmware, and for cores when",'t2'); d.text(450,431,'"Core program" is set to "Flash". The default is "SD card" (way 1).','t2')
-d.text(30,340,'Refused before anything is written:','ti'); d.text(30,358,'a .cor for the other FPGA, a partial .cor of 0.3.x,','t2'); d.text(30,373,'a damaged manifest. The host stays and says why.','t2')
-d.group(10,494,1080,136,'C  Return to the host')
-d.box(870,530,200,80,'11  Main menu',['chosen in the core: a mark','"menu" goes into the','hand-over page in DDR2'],'bc')
-d.box(520,530,240,80,'12  IPROG to 0',['the FPGA loads the host bitstream','from address 0x000000'],'bw')
-d.box(170,530,240,80,'13  Host again',['steps 2 to 4; the mark stops','an automatic start'],'bh')
-d.arrow((1000,302),(1000,530)); d.arrow((870,570),(760,570)); d.arrow((520,570),(410,570))
-d.text(30,560,'Power off and on','ti'); d.text(30,576,'does the same','t2'); d.text(30,591,'without the mark','t2')
-reg(d)
+# --- 6: the three sequences, read from v0.4.0: bootrom.c main, hostapp.cc ultimate_main, hostui.cc hostui_run; host_core.cc hc_start_sequence, legacy.cc; coreapp.cc, run.cc, boot.cc
+d=Q('seq-host',1100,'Sequence: the host from power on to its main loop',[
+    ('u',70,'User','board or browser','bn',120),('f',250,'FPGA','host bitstream','bw',130),('r',430,'Boot ROM','in the host bitstream','bh',150),
+    ('a',640,'Host application','start-up','ba',150),('l',850,'UI task','of the host application','ba',160),('m',1020,'Media','flash drive, SD, USB','bg',140)])
+d.msg('u','f','power on'); d.msg('f','f','loads the host bitstream from 0x000000'); d.msg('f','r','starts')
+d.msg('r','r','waits for the DDR2, compares the application with the guard\nrecord; no match: starts the recovery program instead')
+d.msg('r','a','copies the application\ninto the DDR2, starts it')
+d.msg('a','m','reads the settings pointer: where the MultiCore folder is')
+d.msg('a','a','network, network drives,\nUSB, screen mode'); d.msg('a','l','starts the UI task')
+d.msg('l','m','reads boot.cfg\nand host.cfg'); d.msg('l','l','decides: menu or core')
+d.frame('If a core is to start by itself (Auto or Last, and nothing speaks against it)',20,1090)
+d.msg('l','l','starts the core: 6.2'); d.end()
+d.frame('Otherwise: the main loop, one pass about every 10 ms',20,1090)
+d.msg('l','u','menu on the screen',True); d.msg('u','l','key at the board; a click in the browser arrives through the web server and waits in a queue')
+d.msg('l','l','carries it out, draws\nonly what changed'); d.msg('l','m','rows, covers,\nchecks: in small steps')
+d.msg('l','u','new picture; the browser gets the new state',True); d.end()
+reg(d.done())
+d=Q('seq-start',1100,'Sequence: the host starts a core',[
+    ('u',60,'User','board or browser','bn',110),('h',240,'Host application','UI task','ba',150),('m',440,'Media','MultiCore folder','bg',130),
+    ('s',620,'Scratch copy','on the flash drive','bh',140),('d',790,'DDR2','memory','bn',110),('f',930,'FPGA','loads by IPROG','bw',120),('c',1050,'Core','boot ROM, app','bc',95)])
+d.msg('u','h','starts an entry')
+d.msg('h','m','reads the .cor: FPGA type,\nmanifest'); d.msg('h','s','writes the bitstream, for way 2 the application too\n(left out when the same core is already there)')
+d.msg('h','d','puts the application (way 1) and the hand-over page there: path of the .cor, picture mode')
+d.msg('h','m','notes the last core,\nmakes the core folder')
+d.frame('Way 1, the default: "Core program" = "SD card"',14,1094)
+d.msg('h','h','locks the flash, if that is set'); d.msg('h','m','writes the start file:\nconfig, safe mode')
+d.msg('h','d','writes the boot mark: "the application is already here"')
+d.msg('h','f','IPROG with the address of the scratch copy; the host ends here')
+d.msg('s','f','the core bitstream'); d.msg('f','c','boot ROM\nstarts'); d.msg('c','d','finds the mark, jumps into the application'); d.end()
+d.frame('Way 2: a maker\'s firmware, or "Core program" = "Flash"',14,1094)
+d.msg('h','m','writes the start file\n(cores only)'); d.msg('h','s','writes a one-shot start record into the flash')
+d.msg('h','f','the ESP32 module switches the power off and on; the FPGA loads the host again')
+d.msg('f','d','boot ROM of the host: marks the record\nas used, loads the application'); d.msg('f','f','IPROG to the\nscratch copy'); d.msg('f','c','boot ROM\nstarts'); d.end()
+reg(d.done())
+d=Q('seq-core',1200,'Sequence: core bitstream and core application from the start to the return to the host',[
+    ('u',55,'User','board','bn',85),('w',175,'Browser, REST','network','bn',122),('l',350,'Main loop','menu and start','ba',135),
+    ('e',520,'Executor','runs the operations','ba',150),('p',690,'Poll task','serves the machine','ba',135),
+    ('g',860,'Host part','boot ROM, overlay','bh',140),('k',1015,'Machine','of this core','bc',115),('m',1135,'Media','core folder','bg',100)],
+    over=[(275,765,'Core application (software in the DDR2)'),(782,1080,'Core bitstream (FPGA)')])
+d.frame('Start',8,1192)
+d.msg('g','g','the FPGA has loaded the bitstream: the boot ROM\nstarts, the machine is held from the first moment'); d.msg('g','l','finds the application in the DDR2 and starts it')
+d.msg('l','g','puts the picture mode of the host on again, opens the overlay'); d.msg('l','u','splash with the current step',True); d.msg('l','w','port 80 opens; until\nthe start ends: 503',True)
+d.msg('l','m','reads the description of the core from the .cor, the start file and the settings (<id>.cfg)')
+d.msg('l','g','compares the identity block with the .cor: do bitstream and description belong together?')
+d.msg('l','m','reads the ROMs; a required one is missing: waits until it is there'); d.msg('l','k','writes ROMs and settings, inserts the media of the last run, releases the machine')
+d.msg('l','p','starts the executor and the poll task'); d.end()
+d.frame('Running: the machine runs on its own',8,1192)
+d.msg('k','g','picture and sound'); d.msg('g','u','HDMI and A/V output',True)
+d.msg('k','p','asks for a sector, reports a write'); d.msg('p','m','reads or writes the image')
+d.msg('w','e','a REST call becomes an operation in the queue'); d.msg('e','k','carries it out, never at the same time as the poll task'); d.msg('e','w','result',True); d.end()
+d.frame('Menu',8,1192)
+d.msg('u','l','menu key'); d.msg('l','g','stops the machine, sound off'); d.msg('l','g','draws the menu; the overlay lays it over the picture')
+d.msg('u','l','chooses: insert a disk, change a setting, reset'); d.msg('l','e','the same operation\nas from REST'); d.msg('e','m','settings go into <id>.cfg')
+d.msg('u','l','closes the menu'); d.msg('l','g','sound back, the machine runs on'); d.end()
+d.frame('Back to the host',8,1192)
+d.msg('u','l','"Main menu"'); d.msg('l','l','puts the mark "menu" into the hand-over page in the DDR2')
+d.msg('l','g','IPROG to 0x000000 through the loader in the host part')
+d.msg('g','g','the FPGA loads the host bitstream: 6.1\nfrom the boot ROM on, ends in the menu'); d.end()
+reg(d.done())
 # --- 7e
 d=D('install',1100,520,"First installation, update, and the way back to the maker's firmware")
 d.group(10,10,1080,160,"First installation: .ue2 or .cfw, started from the maker's file browser")

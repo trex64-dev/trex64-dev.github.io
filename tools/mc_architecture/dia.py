@@ -37,3 +37,27 @@ class D:
         return f'<svg class="dia" id="d-{s.name}" viewBox="0 0 {s.w} {s.h}" style="min-width:{round(s.w*.93)}px" role="img" aria-label="{e(s.label)}">{s.inner()}</svg>'
     def standalone(s,css):
         return f'<svg xmlns="http://www.w3.org/2000/svg" class="dia" viewBox="0 0 {s.w} {s.h}" width="{s.w}" height="{s.h}" role="img" aria-label="{e(s.label)}"><style>{css}</style><rect width="{s.w}" height="{s.h}" fill="#ffffff"/>{s.inner()}</svg>'
+class Q(D):
+    """A sequence diagram: lifelines from left to right, time runs down. The height comes from the messages."""
+    def __init__(s,name,w,label,cols,over=()):
+        super().__init__(name,w,0,label); s.x={}; t=30 if over else 0; s.y=78+t; s.t=t
+        for x1,x2,title in over: s.group(x1,4,x2-x1,s.t+58,title)
+        for key,x,title,sub,cls,bw in cols:
+            s.x[key]=x; s.box(x-bw/2,10+t,bw,44,title,[sub],cls)
+    def msg(s,a,b,text,back=False):
+        """An arrow from a to b with its text above it; back: an answer (dashed). a == b: work inside one lifeline, the text beside it."""
+        lines=text.split('\n'); xa,xb=s.x[a],s.x[b]; cls='ld' if back else 'ln'
+        if a==b:
+            for i,l in enumerate(lines): s.text(xa+32,s.y+4+i*13,l,'sl')
+            h=max(16,13*len(lines)-3)
+            s.arrow((xa,s.y-4),(xa+24,s.y-4),(xa+24,s.y-4+h),(xa+3,s.y-4+h),cls=cls); s.y+=h+20
+        else:
+            for i,l in enumerate(lines): s.text((xa+xb)/2,s.y+i*13,l,'sl','middle')
+            s.y+=13*len(lines)-6; s.arrow((xa,s.y),(xb-(3 if xb>xa else -3),s.y),cls=cls); s.y+=24
+    def frame(s,title,x1,x2):
+        s._f=(title,x1,x2,s.y-6); s.y+=30
+    def end(s):
+        t,x1,x2,y=s._f; s.back.append(f'<rect class="gp" x="{x1}" y="{y}" width="{x2-x1}" height="{s.y-y-4}" rx="8"/>'); s.text(x1+12,y+19,t,'sl gt'); s.y+=20
+    def done(s):
+        for x in s.x.values(): s.line(x,54+s.t,x,s.y,'lf')
+        s.h=round(s.y+10); return s

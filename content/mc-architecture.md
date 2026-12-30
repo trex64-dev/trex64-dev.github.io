@@ -21,7 +21,7 @@ It is a hobby project without support or warranty. The sources are GPL-3.0-or-la
 | Constraint | Consequence |
 |---|---|
 | One FPGA, one configuration flash of 16 MiB (W25Q128) | Host, its application and one scratch copy of a core share the flash. The installer refuses any other chip. |
-| FPGA is an XC7A50T or an XC7A100T | Every bitstream exists per type (7.6). |
+| FPGA is an XC7A50T or an XC7A100T | Every bitstream exists per type (7.5). |
 | The bitstream at address 0 starts at power-on | The host lies there. Without it only a cable helps. |
 | ROMs, Kickstart and disk images are not ours | They are never in a core, a package or a release. The user puts them on the medium. |
 | Vivado 2024.1, about one long run per bitstream | A bitstream is built once per content and found again by its key (7.1). |
@@ -97,19 +97,41 @@ On the 50T block RAM usually runs out before the logic does. The host's part is 
 
 ## 6. Runtime
 
-The start-up and the change between host and core are in 7.4. While a core runs:
+Three sequences, read from top to bottom. A solid arrow is a call or a write, a dashed one is an answer or a picture. An arrow back to its own line is work inside that part.
 
-1. The machine runs in the FPGA on its own. The application serves it: disk images, tape, cartridges, ROMs.
-2. The menu key opens the overlay above the machine's picture.
-3. A key at the board, a click in the browser and a REST call end as an action in the service or as an operation in the operation table. The application's own task executes it.
-4. Settings go into the `.cfg` file of the core, not into the flash.
-5. "Main menu" loads the host again. Nothing of the core remains in the FPGA.
+### 6.1 The host starts and runs
+
+{{seq-host|Figure 3. From power on to the main loop of the host.}}
+
+**Power on.** The boot ROM of the host reads the type of the FPGA to find the application. It compares the application with the guard record. The host then decides in this order: a fast start that failed, settings that could not be read, a return from a core, C= held, fire held, boot behaviour `Menu`, the setup pages of a new installation. Only if none applies, it starts the default entry (`Auto`) or the core started last (`Last`).
+
+**Safe start.** There are three:
+
+| Where | How | Effect |
+|---|---|---|
+| Host | Hold C= or fire of joystick port 1 at power-on | The menu shows, nothing starts by itself |
+| Host, for one start | "Boot safe graphics mode" | The core starts once in a safe picture mode |
+| Core | Hold RESTORE at the start of the core | The defaults run; the stored settings are not changed |
+
+### 6.2 The host starts a core
+
+{{seq-start|Figure 4. The host hands the FPGA over to a core. After the IPROG nothing of the host runs any more.}}
+
+**Start of a core.** With the default setting, a core's bitstream goes into the scratch copy and its application straight into memory. The host puts the path of the `.cor` into the hand-over page in DDR2 and starts the core without a power cycle. A maker's firmware always takes the second way, because it expects a real power-on.
+
+### 6.3 The core runs: bitstream and application
+
+{{seq-core|Figure 5. Core bitstream and core application: start, running, menu, and the way back to the host.}}
+
+A core is two things that belong together: a whole bitstream (host part and machine) and an application that runs on the processor in it. The machine runs in the FPGA on its own. The application serves it: disk images, tape, cartridges, ROMs. Every surface (menu, browser, REST) ends in the same operation. Settings go into the `.cfg` file of the core, not into the flash.
+
+**When a core hangs,** nothing returns to the host by itself. Switch the power off and on.
 
 ## 7. Deployment
 
 ### 7.1 How a core gets from a push into F5
 
-{{core-delivery|Figure 3. Steps 1 to 7 run in the core's own repository, 8 to 10 in the registry, 11 to 14 on the board.}}
+{{core-delivery|Figure 6. Steps 1 to 7 run in the core's own repository, 8 to 10 in the registry, 11 to 14 on the board.}}
 
 - **Key first.** The key is taken from the content of the files that the gateware reads. Comments, documentation and the version number are not part of it. If a bitstream with this key exists, no Vivado runs.
 - **A missing bitstream** is built by Vivado on the server that the repository names in `trx64.toml`: a runner of its own, a rented server, or the project's own build machine. A push by someone who is not on the list of approvers waits for a click. A pull request never starts Vivado. A result with negative timing slack is not published.
@@ -119,7 +141,7 @@ The start-up and the change between host and core are in 7.4. While a core runs:
 
 ### 7.2 How host and installer are made
 
-{{host-delivery|Figure 4. The package is built once, on integration. Main and the tag take it over.}}
+{{host-delivery|Figure 7. The package is built once, on integration. Main and the tag take it over.}}
 
 - **Bitstreams** come by key, as for a core. The host has two, one per FPGA. A missing one is built on a rented server or on the project's own build machine, whichever the repository is set to.
 - **Promotion.** A push to `main` looks for the green run on `integration` with the same git tree and takes its package. A tag takes the package of the same commit on `main`. Only the version texts change, never a bitstream. If there is no package to take over, the run builds one.
@@ -129,7 +151,7 @@ The start-up and the change between host and core are in 7.4. While a core runs:
 
 ### 7.3 What lies where
 
-{{flash|Figure 5. The flash. The host replaces the maker's bitstream and application. The flash drive and the settings store stay.}}
+{{flash|Figure 8. The flash. The host replaces the maker's bitstream and application. The flash drive and the settings store stay.}}
 
 | Region | XC7A50T | XC7A100T | Written by |
 |---|---|---|---|
@@ -144,7 +166,7 @@ The start-up and the change between host and core are in 7.4. While a core runs:
 
 **What of a core is in the flash:** only the scratch copy on the flash drive. It holds the core started last. Starting another core overwrites it.
 
-{{folder|Figure 6. One folder on one medium holds everything a user collects. The flash drive holds what the board needs without a card.}}
+{{folder|Figure 9. One folder on one medium holds everything a user collects. The flash drive holds what the board needs without a card.}}
 
 - The folder of a new installation is `/MultiCore`. The name can be another one. Installations from before that have `/cores` and `/trx` in the root of the medium stay valid.
 - The pointer `settings.ptr` finds the medium by its serial number, not by the slot it sits in. The host waits up to 2 seconds for an SD card and 6 seconds for a stick.
@@ -152,27 +174,9 @@ The start-up and the change between host and core are in 7.4. While a core runs:
 - A core started from its `.cor` reads ROMs only from its own folder, `cores/<id>/roms`.
 - The programs for F5 and network drives lie in `cores/apps`. Host and cores look there first, then in `/Flash/trx`, where earlier versions put them.
 
-### 7.4 Start-up, start of a core, return
+### 7.4 First installation, update, ways back
 
-{{startup|Figure 7. The order of events from power on to a running core and back.}}
-
-**Power on.** The boot ROM of the host reads the type of the FPGA to find the application. It compares the application with the guard record. The host then decides in this order: a fast start that failed, settings that could not be read, a return from a core, C= held, fire held, boot behaviour `Menu`, the setup pages of a new installation. Only if none applies, it starts the default entry (`Auto`) or the core started last (`Last`).
-
-**Start of a core.** With the default setting, a core's bitstream goes into the scratch copy and its application straight into memory. The host puts the path of the `.cor` into the hand-over page in DDR2 and starts the core without a power cycle. A maker's firmware always takes the second way, because it expects a real power-on.
-
-**Safe start.** There are three:
-
-| Where | How | Effect |
-|---|---|---|
-| Host | Hold C= or fire of joystick port 1 at power-on | The menu shows, nothing starts by itself |
-| Host, for one start | "Boot safe graphics mode" | The core starts once in a safe picture mode |
-| Core | Hold RESTORE at the start of the core | The defaults run; the stored settings are not changed |
-
-**When a core hangs,** nothing returns to the host by itself. Switch the power off and on.
-
-### 7.5 First installation, update, ways back
-
-{{install|Figure 8. The installer runs inside the maker's firmware, the update inside the host.}}
+{{install|Figure 10. The installer runs inside the maker's firmware, the update inside the host.}}
 
 **What can go wrong, and what then:**
 
@@ -186,27 +190,27 @@ The start-up and the change between host and core are in 7.4. While a core runs:
 
 The first installation makes a backup. An update started by the host makes none; the old version comes back by installing its `.txu`.
 
-### 7.6 XC7A50T and XC7A100T
+### 7.5 XC7A50T and XC7A100T
 
-{{parts|Figure 9. Bitstreams exist twice, software and data once.}}
+{{parts|Figure 11. Bitstreams exist twice, software and data once.}}
 
 - **Chosen by the software:** the installer picks the bitstream, the boot ROM and the host pick the flash addresses, F5 picks the index. Nobody has to know the type. F8 shows it.
 - **Checked by the file:** the type number (IDCODE) is inside every bitstream. A `.cor`, `.txu` or `.cfw` for the other type is refused.
 - **Built twice:** a core author asks for it with `parts = ["t50","t100"]` in `core.toml`. The two builds have their own keys and timing results. A core without it exists for the 50T only, as `trx64u.cor` does today.
 - **Different room:** the 100T has about twice the logic and block RAM. Its bitstreams are larger, so its flash drive is smaller by 1.5 MiB.
 
-### 7.7 SDK and gateware blocks
+### 7.6 SDK and gateware blocks
 
-{{sdk|Figure 10. The SDK version travels through core-example. Blocks are copies that the owner renews.}}
+{{sdk|Figure 12. The SDK version travels through core-example. Blocks are copies that the owner renews.}}
 
 - **SDK.** A core repository holds only `sdk.pin`. The build downloads the package and checks its SHA-256. After an SDK release, core-example gets the new pin by itself. Other repositories take it with a merge from core-example or by their own commit.
 - **Blocks.** They are files in the core's repository and may be changed there. `trx64.sources.toml` records where each came from. `trx64mc-cli update` merges a newer version with the owner's changes and stops at a conflict before it writes.
 - **core-example** is a working small core to start from, not a dependency. A repository made from it, or with `trx64mc-cli init`, builds without the others.
 - **Nothing is pushed into a core.** A new SDK, block or host changes a core only when its owner decides so.
 
-### 7.8 What is reached over the network
+### 7.7 What is reached over the network
 
-{{network|Figure 11. The board serves its page and files in the local network. Downloads go out over HTTPS.}}
+{{network|Figure 13. The board serves its page and files in the local network. Downloads go out over HTTPS.}}
 
 | Service | Protection |
 |---|---|

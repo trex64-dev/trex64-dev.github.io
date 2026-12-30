@@ -54,7 +54,7 @@ title, lead = head[2:].split("\n", 1)
 toc, body = "", ""
 for chapter in chapters:
     h, text = chapter.split("\n", 1)
-    subs = "".join(f'<li><a href="#{anchor(x)}">{html.escape(x)}</a></li>' for x in re.findall(r"^### (.*)", text, re.M)) if h.startswith("7.") else ""
+    subs = "".join(f'<li><a href="#{anchor(x)}">{html.escape(x)}</a></li>' for x in re.findall(r"^### (.*)", text, re.M)) if h[:2] in ("6.", "7.") else ""
     toc += f'<li><a href="#{anchor(h)}">{html.escape(h)}</a>{"<ul>" + subs + "</ul>" if subs else ""}</li>'
     body += f'<h2 id="{anchor(h)}">{html.escape(h)}</h2>\n{render(text)}\n'
 
@@ -69,7 +69,7 @@ for chapter in chapters:
 <div class="layout"><details open class="rail sections"><summary>Chapters</summary><ul>{toc}</ul></details>
 <main class="book"><h1>{html.escape(title)}</h1><p>{inline(lead.strip())}</p>
 {body}</main></div>
-<footer class="foot"><a href="../manual/release.html">Release notes</a><a href="../manual/">User manual</a><a href="../../legal.html">Legal notice</a></footer></div>
+<footer class="foot"><a href="../manual/release.html">Release notes</a><a href="../manual/">User manual</a><a href="../support.html">Support</a><a href="../../legal.html">Legal notice</a></footer></div>
 <script>
 const rail = document.querySelector('.rail'), narrow = matchMedia('(max-width: 1000px)');
 const fit = () => rail.open = !narrow.matches;
