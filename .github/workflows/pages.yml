@@ -29,6 +29,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/prepare-mc-downloads.py
+      # what a core needs when its file lists no ROM: notes/<id>.toml of the registry, read as data
+      - uses: actions/checkout@v4
+        with:
+          repository: trx64-mc/registry
+          path: registry
+          persist-credentials: false
       - name: List the ROM files of every core
         run: python3 tools/build-mc-rom-list.py
       - name: Render the manual for the selected MultiCore release

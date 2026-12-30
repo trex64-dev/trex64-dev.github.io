@@ -2,13 +2,17 @@
 
 The rows come from the .cor files that prepare-mc-downloads.py fetched: record 6 is the core's description (its section 3 lists the ROM
 files, section 14 a ROM chosen out of the folder), record 11 the SHA-1 of known dumps. The layouts are tools/descrec.py's in TRX64U-MultiCore.
-A core without a description is listed as such; nothing is guessed.
+For a core whose file lists no ROM, `roms` of the registry's notes/<id>.toml says what it needs: "none" or a sentence of its maintainer. Without it
+the core is "not stated"; nothing is guessed.
+
+    python3 tools/build-mc-rom-list.py [NOTES]      NOTES: the folder notes/ of a checkout of the registry (default: registry/notes)
 """
 
-import csv, json, struct
+import csv, json, struct, sys, tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "dist/mc"
+NOTES = ROOT.parents[1] / "registry/notes"
 NONE = 0xFFFFFFFF
 FOLDER = "MultiCore/cores/%s/roms/"
 SETS = 0xFF
@@ -77,6 +81,17 @@ def rom_rows(parts):
     return rows
 
 
+def statement(folder, core):
+    """`roms` of notes/<core>.toml as one line, or None. The text is data of others: a file that cannot be read says nothing."""
+    path = folder / f"{core}.toml"
+    try:
+        word = tomllib.loads(path.read_text(encoding="utf-8")).get("roms") if path.is_file() else None
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        print(f"ROM lists: {path.name} not read: {error}")
+        return None
+    return "".join(c if c.isprintable() else " " for c in word).strip() or None if isinstance(word, str) else None
+
+
 def need_text(row):
     if row["need"] == "part":
         return f"optional, a part of: {row['part_of']} (all its parts together replace it)"
@@ -85,7 +100,9 @@ def need_text(row):
     return row["need"]
 
 
-def main():
+def main(notes=NOTES):
+    if not notes.is_dir():
+        print(f"ROM lists: no folder {notes}, a core without ROM rows is \"not stated\"")
     catalog = json.loads((ROOT / "data/catalog.json").read_text())
     entries = {}
     for board in ("t50", "t100"):
@@ -99,9 +116,11 @@ def main():
         except (ValueError, struct.error, IndexError) as error:      # one odd core file must not stop the site
             print(f"ROM lists: {entry['id']} not read: {error}")
             described, roms = False, []
+        said = None if roms else statement(notes, entry["id"])      # the core file comes first
+        need = "files" if roms else "none" if said == "none" else "note" if said else "unknown"
         cores.append({"id": entry["id"], "name": entry["title"], "version": entry["version"], "listed": entry["listed"],
                       "folder": FOLDER % entry["id"], "repository": "https://github.com/" + entry["repository"],
-                      "described": described, "roms": roms})
+                      "described": described, "need": need, "note": said if need == "note" else None, "roms": roms})
 
     (ROOT / "data/roms.json").write_text(json.dumps({"format": 1, "cores": cores}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -110,7 +129,7 @@ def main():
         out.writerow(["core", "core_name", "core_version", "folder", "rom", "need", "sets", "part_of", "file", "preferred", "sizes", "sha1"])
         for core in cores:
             if not core["roms"]:
-                out.writerow([core["id"], core["name"], core["version"], core["folder"], "", "none listed" if core["described"] else "unknown", "", "", "", "", "", ""])
+                out.writerow([core["id"], core["name"], core["version"], core["folder"], core["note"] or "", core["need"], "", "", "", "", "", ""])
             for row in core["roms"]:
                 for i, name in enumerate(row["files"]):
                     out.writerow([core["id"], core["name"], core["version"], core["folder"], row["role"], row["need"], " ".join(map(str, row["sets"])),
@@ -122,10 +141,12 @@ def main():
              "TRX64U copies BASIC, KERNAL and CHAR from the flash of the board at its first start.", ""]
     for core in cores:
         lines += [f"[{core['id']}] {core['name']} {core['version']}" + (" (test entry)" if core["listed"] == "test" else ""), f"  folder: {core['folder']}"]
-        if not core["described"]:
-            lines.append(f"  The core file does not say which ROMs it needs, see {core['repository']}")
-        elif not core["roms"]:
-            lines.append(f"  The core file lists no ROM files. More about the core: {core['repository']}")
+        if core["need"] == "none":
+            lines.append("  Needs no ROM files.")
+        elif core["need"] == "note":
+            lines.append(f"  ROM files: {core['note']}")
+        elif core["need"] == "unknown":
+            lines.append(f"  Not stated which ROMs it needs, see {core['repository']}")
         for row in core["roms"]:
             lines += [f"  {row['role']}: {need_text(row)}", "    size: " + " or ".join(map(str, row["sizes"])) + " bytes"]
             lines += ["    " + ("any file " if name.startswith("*") else "") + name for name in row["files"]]
@@ -138,4 +159,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(*[Path(a) for a in sys.argv[1:2]])

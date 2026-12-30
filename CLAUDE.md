@@ -33,7 +33,7 @@ This repo contains no C64 media and is not a C64RE project — it only describes
 - `fpga-platform.html` documents the public MultiCore platform, its loading architecture, TRX64 Ultimate, UE2, and the experimental machine cores.
 - `documentation.html` is the component and repository index.
 - Every main page starts its navigation with `MultiCore` (`mc/`). On phones only that link and GitHub stay visible.
-- `tools/build-mc-rom-list.py` writes `mc/data/roms.txt`, `.csv` and `.json` (the ROM files of every core) from the core files of the registry at every deploy; never edit them by hand.
+- `tools/build-mc-rom-list.py` writes `mc/data/roms.txt`, `.csv` and `.json` (the ROM files of every core) from the core files of the registry at every deploy; never edit them by hand. For a core whose file lists no ROM they take `roms` of the registry's `notes/<id>.toml` (`pages.yml` checks the registry out into `registry/`); no ROM text of a core stands in this repository.
 - `mc/support.html` (help: troubleshooting, GitHub Issues, Discord) is linked in the footer of every `mc/` page; the manual and architecture generators carry the same footer.
 - `examples.html`: one `.case` section per capability hook, each backed by one project (`#engine` Wasteland, `#easyflash` Accolade Comics, `#bdt` Last Ninja engine, `#graph` Neuromancer, `#vic20` Cosmic Cruncher, `#c16` The Magician's Curse, `#codename-droid` Codename Droid, `#metagalactic-llamas` Metagalactic Llamas). Screenshots in `dist/assets/examples/`. Figures and code excerpts are verified against the project files, not taken from session reports.
 - The visual language assigns cyan to analysis/C64RE, violet to runtime/host infrastructure, and coral to FPGA/Ultimate target content.
