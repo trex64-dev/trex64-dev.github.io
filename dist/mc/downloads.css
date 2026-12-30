@@ -8,6 +8,7 @@
 }
 .mc-intro > p:not(.domain-breadcrumb) { color: var(--muted); }
 .mc-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.mc-rom-lists a { margin-left: 8px; }
 .mc-page main a { text-decoration-color: var(--violet); text-underline-offset: 4px; }
 .mc-layout {
   display: grid;

@@ -389,6 +389,8 @@ Some machines need a copy of their original system software before they can star
 
 [Look up other machines and exact file sizes](installer.html#5-roms-per-core).
 
+All file names of every core in one list: [text](../data/roms.txt), [CSV](../data/roms.csv), [JSON](../data/roms.json). It is made from the core files in the registry.
+
 ## Let MultiCore sort them
 
 Put all your ROM files into one folder on your drive. Subfolders are fine.

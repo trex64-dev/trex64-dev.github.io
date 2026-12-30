@@ -29,6 +29,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tools/prepare-mc-downloads.py
+      - name: List the ROM files of every core
+        run: python3 tools/build-mc-rom-list.py
       - name: Render the manual for the selected MultiCore release
         run: |
           python3 -m pip install Markdown==3.9 nh3==0.3.2
