@@ -61,7 +61,8 @@ def host_files(release):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError(f"Unexpected host release version: {version}")
     assets = {item["name"]: item for item in release["assets"]}
-    names = {ext: f"trx64host_update_{version}.{ext}" for ext in ("ue2", "cfw")}
+    # From 0.4.0 the installer has a name of its own; the .txu keep theirs.
+    names = {ext: next(name for name in (f"TRX64-MC-Install-{version}.{ext}", f"trx64host_update_{version}.{ext}") if name in assets) for ext in ("ue2", "cfw")}
     names.update({name: name for name in (
         "INSTALL.md", "ROMS.txt", "hostrecovery.bin", "trex_crt.u2a", "unzip.u2a", "registry.u2a",
     )})

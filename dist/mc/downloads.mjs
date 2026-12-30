@@ -179,7 +179,7 @@ clear.addEventListener("click", () => {
 
 build.addEventListener("click", async () => {
   const files = currentFiles();
-  const filename = `trx64-multicore-${board.value}-${formats().join("-") || "cores"}-${catalog.release}.zip`;
+  const filename = `TRX64-MC-${board.value}-${formats().join("-") || "cores"}-${catalog.release}.zip`;
   resetDownload();
   const controls = [board, ...firmware, all, search, testCores, clear, build, ...list.querySelectorAll("input")].filter(control => !control.disabled);
   for (const control of controls) control.disabled = true;
