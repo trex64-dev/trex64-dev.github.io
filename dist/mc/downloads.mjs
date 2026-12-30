@@ -1,4 +1,4 @@
-import { bundleFiles, makeBundle, sourceRecords } from "./bundle.mjs?v=4";
+import { bundleFiles, makeBundle, sourceRecords } from "./bundle.mjs?v=5";
 
 const byId = id => document.getElementById(id);
 const board = byId("board");
@@ -186,7 +186,7 @@ build.addEventListener("click", async () => {
   try {
     const bytes = await makeBundle(files, fflate.zipSync, (index, total, name) => {
       status.textContent = name ? `Checking file ${index + 1} of ${total} · ${name}` : "Building ZIP…";
-    }, undefined, sourceRecords(currentCores().filter(core => selected.has(core.id))));
+    }, undefined, sourceRecords(currentCores().filter(core => selected.has(core.id)), formats().some(type => type === "ue2" || type === "cfw")));
     downloadUrl = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
     save.href = downloadUrl;
     save.download = filename;

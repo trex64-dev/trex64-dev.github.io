@@ -25,6 +25,7 @@ RELEASE_URL = re.compile(
 )
 HASH = re.compile(r"[0-9a-f]{64}")
 PARTS = {"t50": "0362c093", "t100": "03631093"}
+FPGAS = {"t50": "50T", "t100": "100T"}
 
 
 def fetch(url):
@@ -60,13 +61,18 @@ def host_files(release):
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError(f"Unexpected host release version: {version}")
     assets = {item["name"]: item for item in release["assets"]}
-    names = {ext: f"trx64host_update_{version}.{ext}" for ext in ("ue2", "cfw", "txu")}
+    names = {ext: f"trx64host_update_{version}.{ext}" for ext in ("ue2", "cfw")}
     names.update({name: name for name in (
         "INSTALL.md", "ROMS.txt", "hostrecovery.bin", "trex_crt.u2a", "unzip.u2a", "registry.u2a",
     )})
     if "netdrives.u2a" in assets:
         names["netdrives.u2a"] = "netdrives.u2a"
-    return {key: release_asset(assets[name]) for key, name in names.items()}
+    common = {key: release_asset(assets[name]) for key, name in names.items()}
+    # From 0.4.0 the installers hold the host for both FPGAs, and each FPGA has a .txu of its own. An older release is for the XC7A50T only.
+    updates = {part: f"trx64host_update_{version}_{fpga}.txu" for part, fpga in FPGAS.items()}
+    if not any(name in assets for name in updates.values()):
+        updates = {"t50": f"trx64host_update_{version}.txu"}
+    return {part: {**common, "txu": release_asset(assets[name])} for part, name in updates.items()}
 
 
 def read_index(part, release):
@@ -124,16 +130,14 @@ def main(output):
     (output / "data").mkdir(parents=True, exist_ok=True)
     (output / "data/release.md").write_text(release.get("body") or "", encoding="utf-8")
     boards = {part: read_index(part, release) for part in PARTS}
-    # The current upstream host releases target the 50T. A 100T index may
-    # supply cores independently of a compatible host release.
     manifest = {
         "release": release["tag_name"],
         "boards": boards,
-        "host": {"t50": hosts},
+        "host": hosts,
     }
     cores = [*boards["t50"], *boards["t100"]]
     notices = [core["notice"] for core in cores if "notice" in core]
-    files = {item["file"]: item for item in [*hosts.values(), *cores, *notices]}
+    files = {item["file"]: item for item in [*(item for host in hosts.values() for item in host.values()), *cores, *notices]}
     with ThreadPoolExecutor(max_workers=6) as pool:
         library = pool.submit(prepare_zip_library, output)
         list(pool.map(lambda item: save_asset(output, item), files.values()))

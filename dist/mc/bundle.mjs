@@ -1,16 +1,21 @@
 // The record F5 Download of the board writes beside a core it installed (MultiCore: <medium>/cores/<id>/<id>.source). With it the board knows the core
 // from the registry and offers its updates. The registry is the one this catalog is made from.
+// First install: the record lies beside the .cor, and the installer takes both into the MultiCore folder. A folder cores/ in the root of the ZIP would keep
+// the installation in the root of the medium.
 const REGISTRY = "trx64-mc/registry";
-export function sourceRecords(cores) {
+export function sourceRecords(cores, firstInstall) {
   return cores.map(core => ({
-    path: `cores/${core.id}/${core.id}.source`,
+    path: firstInstall ? `${core.id}.source` : `cores/${core.id}/${core.id}.source`,
     text: `url=https://github.com/${REGISTRY}\nname=${REGISTRY}\n`,
   }));
 }
 
+// On the board a core has the name <id>.cor for either FPGA; only the release files tell them apart.
+const boardName = name => name.replace(/_(50|100)T\.cor$/, ".cor");
+
 export function bundleFiles(cores, host, formats) {
   const firstInstall = formats.includes("ue2") || formats.includes("cfw");
-  const files = cores.map(core => ({ ...core, path: firstInstall ? core.name : `cores/${core.name}` }));
+  const files = cores.map(core => ({ ...core, path: firstInstall ? boardName(core.name) : `cores/${boardName(core.name)}` }));
   for (const { notice, repository } of cores) {
     if (notice) files.push({ ...notice, repository, path: `notices/${notice.name}` });
   }

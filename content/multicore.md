@@ -4,7 +4,16 @@ MultiCore lets you choose which machine to run when you switch on your C64 Ultim
 
 ## Check your board
 
-Version **0.3.8** supports the **XC7A50T** FPGA. Some C64C and C77 boards use the XC7A100T. The installer stops on those boards before writing to flash.
+Version **0.4.0** runs on both FPGAs of these boards:
+
+| FPGA | Board |
+|---|---|
+| **XC7A50T** | C64 Ultimate, Ultimate 64 Elite II |
+| **XC7A100T** | Some C64C Ultimate |
+
+**Not sure which one you have?** Choose the XC7A50T. A wrong choice does no harm: the installer holds the host for both FPGAs, picks the right one and skips cores for the other. It tells you when it leaves cores out. Get the right ones with [F5](06-download.md) afterwards. Once MultiCore runs, **F8** shows your FPGA.
+
+There are fewer cores for the XC7A100T so far.
 
 ## Get ready
 
@@ -20,35 +29,67 @@ Version **0.3.8** supports the **XC7A50T** FPGA. Some C64C and C77 boards use th
 
 Already see the MultiCore boot menu? Use the [update instructions](09-update-restore-package.md).
 
-The installer backs up your original firmware and settings to your USB stick or SD card. It sets the original firmware as the default, so your C64 Ultimate starts as usual.
+The installer backs up your original firmware and settings to your USB stick or SD card. Your original firmware stays the default, so your C64 Ultimate starts as usual, unless you choose the boot menu.
 
 ## Prepare your USB stick or SD card
 
-1. Open [Download](../download.html). Choose **.ue2** for stock Commodore firmware 1.1.0. Use **.cfw** only if your current firmware accepts that installer.
-2. Select **TRX64U** for a first test. It runs the C64 using the ROMs on your board.
+1. Open [Download](../download.html) and choose your FPGA. Choose **.ue2** for stock Commodore firmware. Use **.cfw** only if your current firmware accepts that installer.
+2. Select **TRX64U** for a first test on an XC7A50T. It runs the C64 using the ROMs on your board.
 3. Choose **Build ZIP**, then **Download ZIP**.
-4. Extract the ZIP to the root of your stick or card. Keep the installer, cores and applications together, including `netdrives.u2a` for network drives. Leave `hostrecovery.bin` at the root.
+4. Extract the ZIP to your stick or card. Keep the installer, cores and applications together in one folder.
+5. Keep the update file of your current firmware on the same drive. You need it only if writing the flash fails.
 
 ## Run the installer
 
 > **WARNING** Keep the board powered and the storage connected until the installer finishes.
 
-1. Insert the stick or card. Open your current firmware’s file browser.
-2. Select the installer and choose **Run Update**.
-3. Read both warranty prompts. You can still cancel by choosing **No**.
-4. If asked, select the drive for the backup and cores. Wait while the installer writes and verifies the update.
+Insert the stick or card and open your current firmware’s file browser. Select the installer and choose **Run Update**. Then answer its questions. Cursor keys select, **RETURN** continues, **F1** goes back.
+
+### Where to install?
+
+![Installer page with the drives to choose from](img/installer-medium.png)
+
+*Every drive with enough room is listed. With one drive, the page is skipped.*
+
+### Which folder?
+
+![Installer page with the folder to choose](img/installer-folder.png)
+
+*Cores, ROMs, saves, settings and patches go into one folder. MultiCore is the suggestion.*
+
+### What starts at power-on?
+
+![Installer page with the power-on choice](img/installer-power.png)
+
+*Hold C= at power-on for the boot menu whenever you keep your old firmware as the default.*
+
+### Move or copy the cores?
+
+The installer finds the cores beside it. On the same drive it moves them into the folder, which takes seconds. On another drive it copies and compares them.
+
+### Ready to install
+
+![Summary page of the installer](img/installer-ready.png)
+
+*Cancel is selected. Press cursor right for Install, then RETURN.*
+
+Nothing is written before this point.
 
 ## Check the result
 
-**Update OK** — Let the board switch off. Turn the power switch off, wait a few seconds and switch it on again. Continue with [First start](03-first-start.md).
+![Last page of the installer](img/installer-done.png)
 
-**Update FAILED** — Keep the power on. Photograph the message and follow [Troubleshooting](15-troubleshooting.md).
+*The board restarts by itself.*
+
+**Installed** — Continue with [First start](03-first-start.md). If the board stays dark, switch it off, wait a few seconds and switch it on again.
+
+**Flash NOT complete** — Keep the power on. Select **Start it now**, then run the original update file of your firmware. See [Troubleshooting](15-troubleshooting.md).
 
 Keep a private copy of the `TRXBK` files from the cores folder. They contain your board’s settings.
 
 # Start your first core
 
-Your original firmware starts by default. To open MultiCore, hold **C=** while you switch on the board. Release it when the MultiCore menu appears.
+If you kept your original firmware as the default, hold **C=** while you switch on the board to open MultiCore. Release it when the menu appears.
 
 ![Boot menu with the available machines](img/boot-current.png)
 
@@ -92,7 +133,7 @@ Press **RETURN** to start with the highlighted configuration. Press **A** to mak
 
 ## If a core won’t start
 
-Read the line below the list. For **missing**, reconnect the drive. For **changed**, press **R** to check the file. For **damaged**, [download a fresh copy](06-download.md).
+Read the line below the list, or press **SHIFT** + **R** to check every core that is not ready. For **missing**, reconnect the drive. For **changed**, press **R** to check the file. For **damaged**, [download a fresh copy](06-download.md).
 
 [Change the default machine](07-edit-menu.md) or [show the menu every time](08-settings.md).
 
@@ -106,7 +147,7 @@ Press **F3** and select your USB stick, SD card or [network drive](16-network-se
 
 ## Find your cores
 
-Look for `/cores` or `/MultiCore/cores` on your drive. MultiCore checks both locations, including on SD cards with several partitions. Keep using the folder that already contains your cores.
+New installations keep them in `/MultiCore/cores`. Older ones use `/cores`. MultiCore finds both, including on SD cards with several partitions. Keep using the folder that already contains your cores, or [move everything into one folder](08-settings.md#keep-everything-in-one-folder).
 
 ## Add a machine
 
@@ -149,6 +190,12 @@ Press **R** in **F5 Download**. MultiCore recognises matching registry versions 
 
 If **no source** remains, back up any custom build before pressing **I**. This replaces the core with the registry version and keeps your settings and saves.
 
+## Get the original firmware or a patch
+
+The list also offers the current firmware of Commodore and Gideon, downloaded from their makers, and patches for them such as PRKL. Install the firmware first.
+
+To start with a patch, select the firmware in the [boot menu](04-boot-menu.md), press **RIGHT** and choose the patch.
+
 ## Remove a core
 
 Select the installed core and press **DEL**. Confirm with **RETURN**. This removes its menu entries and core file. The folder with your settings and saves stays on the drive.
@@ -185,7 +232,21 @@ Press **F8** or **SHIFT** + **F7** on the C64 keyboard.
 
 ![System settings with the Host menu tab open](img/host-settings.png)
 
-*Use the numbered tabs to switch settings. Version 0.3.8 adds Network drives on tab 5.*
+*Use the number keys 1 to 5 to switch tabs.*
+
+## Keep everything in one folder
+
+The MultiCore folder holds your cores, ROMs, saves, settings, patches, reports and updates.
+
+![MultiCore folder page](img/host-multicore-folder.png)
+
+*Shown when something of MultiCore still lies outside the folder.*
+
+1. Open the **Flash** tab (**3**), select **MultiCore folder** and press **RETURN**.
+2. Choose **Put everything into the folder**. Or choose **Move all to another medium or folder**.
+3. Read what will happen and press **RETURN**. Keep the drive connected until the board restarts.
+
+If the power fails, nothing is lost. The next start uses the old place or finishes the move.
 
 ## Connect a NAS or PC
 
@@ -217,7 +278,7 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 
 # Update MultiCore
 
-**From 0.3.5, 0.3.6 or 0.3.7** — Use the **.txu** update for 0.3.8. Your boot menu and settings stay in place. Update the host before replacing any cores.
+**From 0.3.5 or newer** — Use the **.txu** update for your FPGA. Your boot menu and settings stay in place. Update the host before replacing any cores.
 
 > **WARNING** If you go back to 0.3.6 or earlier, the boot menu will be empty. Use [F3](05-file-browser.md) to add your cores again. Your cores, ROMs and saves stay on the drive.
 
@@ -227,7 +288,7 @@ Press **C=** + **SPACE** and type part of a setting’s name. Select a result an
 
 ## Prepare the update
 
-1. On [Download](../download.html), select **.txu** and the cores you want to update.
+1. On [Download](../download.html), choose your FPGA, then **.txu** and the cores you want to update.
 2. Extract the ZIP on your computer. Copy the `txu` folder and `hostrecovery.bin` to the root of your drive.
 3. Copy the applications from `cores/apps` into the `apps` folder beside your installed cores. Leave the new core files on your computer for now.
 
@@ -268,7 +329,9 @@ Write down what you selected, what you expected and what happened. Photograph an
 1. Insert an SD card or USB stick.
 2. Press **F8** and open the **Host menu** tab.
 3. Select **Bug report** and press **RETURN**.
-4. Look in the `report` folder on your drive for the newest text file.
+4. Look in `MultiCore/report`, or in `report` on your drive, for the newest text file.
+
+The report includes your settings and the last starts. Passwords, PIN and access key are left out.
 
 If the problem occurs inside a core, check its own **F8** → **System** menu for a bug report option.
 
@@ -326,7 +389,21 @@ Some machines need a copy of their original system software before they can star
 
 [Look up other machines and exact file sizes](installer.html#5-roms-per-core).
 
-## Put the files in the right folder
+## Let MultiCore sort them
+
+Put all your ROM files into one folder on your drive. Subfolders are fine.
+
+1. Install the cores you want to use.
+2. Press **F8**, open **Cores and ROMs** and press **I**.
+3. Open the folder with your ROMs and press **RETURN** on the **..** row or on a file.
+
+![Cores and ROMs page with missing files](img/host-cores-roms.png)
+
+*The page shows which files each core still needs.*
+
+MultiCore recognises the files and copies each one to the cores that need it. Run it again after adding another core. On the [web page](16-network-services.md#open-the-web-page) you can drop ROM files onto the same page.
+
+## Put the files in the right folder yourself
 
 1. Start the core once so it can create its folder.
 2. Read the missing filename and path on screen.
@@ -410,7 +487,7 @@ Check the exact filename, size and [ROM folder](12-roms.md). Files for one core 
 
 # Connect to your board
 
-> **WARNING** The host’s web page and FTP server have no password. Use a trusted private network.
+> **WARNING** The FTP server has no password, and the web page’s PIN travels unencrypted. Use a trusted private network.
 
 ## Find the address
 
@@ -439,7 +516,17 @@ Open **F3** and select the drive beside SD and USB. You can also open it from th
 
 ## Open the web page
 
-On a computer on the same network, enter `http://` followed by the board’s address in your browser. You can view the menu and start a machine. Some actions need confirmation on the board.
+Enter `http://` followed by the board’s address in the browser of a computer, tablet or phone on the same network. On the first visit you choose a **PIN** of four digits. Every other browser asks for it once.
+
+![Web page with the boot menu](img/web-boot-menu.png)
+
+*Start machines, install cores, sort the menu and change settings. The screen of the board follows.*
+
+**Forgot the PIN?** Look at **F8** → **Network** → **Web PIN** on the board.
+
+Some actions ask for confirmation.
+
+Scripts use the **Access key** from the same tab. One key works for the host and for cores built for 0.4.0.
 
 ## Copy files over the network
 
@@ -455,7 +542,9 @@ Use an FTP client on port **21**. Copy your core file to the drive’s `cores` f
 
 **ROM** — System software a machine needs to start. A game or disk image supplies different content.
 
-**Cores folder** — Either `/cores` or `/MultiCore/cores` on your drive. It holds the core files and their folders for settings, ROMs and saves.
+**MultiCore folder** — One folder on your drive for everything: cores, ROMs, saves, settings, patches, reports and updates.
+
+**Cores folder** — `cores` inside the MultiCore folder, or `/cores` on older installations. It holds the core files and their folders for settings, ROMs and saves.
 
 ## Which file do I need?
 
@@ -463,7 +552,8 @@ Use an FTP client on port **21**. Copy your core file to the drive’s `cores` f
 |---|---|
 | .cor | A machine or packaged firmware |
 | .ue2 or .cfw | An installer or firmware image. Check the filename and instructions. |
-| .txu | An update for an installed MultiCore host |
+| .txu | An update for an installed MultiCore host, one file per FPGA |
+| .txp | A patch for the Commodore or Gideon firmware |
 | .u2a | An application used by the host or a core |
 
 ## Where do downloads come from?
